@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的题库 - 刷题工具</title>
+<style>
+:root {
+  --bg: #f5f5f5;
+  --card-bg: #fff;
+  --text: #333;
+  --text-secondary: #666;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --success: #16a34a;
+  --success-bg: #dcfce7;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --warning: #f59e0b;
+  --border: #e5e7eb;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg: 0 4px 6px rgba(0,0,0,0.07), 0 10px 15px rgba(0,0,0,0.1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.container { max-width: 800px; margin: 0 auto; padding: 20px 16px; }
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 24px 0 8px;
+}
+.header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary), #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header p { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+
+/* Nav tabs */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 4px;
+  margin: 16px 0;
+  box-shadow: var(--shadow);
+}
+.nav-tab {
+  flex: 1;
+  padding: 10px 8px;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text); background: #f3f4f6; }
+.nav-tab.active { background: var(--primary); color: #fff; }
+
+/* Filters */
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.filter-select {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--card-bg);
+  color: var(--text);
+  cursor: pointer;
+  min-width: 100px;
+}
+.filter-select:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+.filter-count {
+  display: flex; align-items: center;
+  padding: 8px 12px; border-radius: 8px;
+  font-size: 14px; color: var(--text-secondary);
+  background: var(--card-bg); border: 1px solid var(--border);
+}
+
+/* Card */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  transition: all 0.3s;
+}
+.card.correct { border: 2px solid var(--success); }
+.card.wrong { border: 2px solid var(--danger); }
+
+.question-meta {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.badge {
+  display: inline-block;
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 500;
+}
+.badge-source { background: #ede9fe; color: #7c3aed; }
+.badge-type { background: #dbeafe; color: #2563eb; }
+.badge-diff { background: #fef3c7; color: #b45309; }
+.badge-index { background: #f3f4f6; color: #6b7280; }
+
+.question-stem {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.8;
+  margin-bottom: 24px;
+  color: #1f2937;
+}
+.blank { color: var(--primary); font-weight: 600; }
+
+/* Options */
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 15px; line-height: 1.6;
+}
+.option:hover { border-color: #a5b4fc; background: #fafafe; }
+.option.selected { border-color: var(--primary); background: #eef2ff; }
+.option.correct-answer { border-color: var(--success); background: var(--success-bg); }
+.option.wrong-answer { border-color: var(--danger); background: var(--danger-bg); }
+.option.disabled { pointer-events: none; opacity: 0.85; }
+.option-letter {
+  width: 32px; height: 32px; min-width: 32px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px;
+  transition: all 0.15s;
+}
+.option.selected .option-letter { background: var(--primary); color: #fff; }
+.option.correct-answer .option-letter { background: var(--success); color: #fff; }
+.option.wrong-answer .option-letter { background: var(--danger); color: #fff; }
+
+/* True/False buttons */
+.tf-group { display: flex; gap: 12px; }
+.tf-btn {
+  flex: 1; padding: 20px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 20px; font-weight: 600;
+  cursor: pointer;
+  background: var(--card-bg);
+  transition: all 0.15s;
+  text-align: center;
+}
+.tf-btn:hover { border-color: #a5b4fc; }
+.tf-btn.selected { border-color: var(--primary); background: #eef2ff; }
+.tf-btn.correct-answer { border-color: var(--success); background: var(--success-bg); }
+.tf-btn.wrong-answer { border-color: var(--danger); background: var(--danger-bg); }
+.tf-btn.disabled { pointer-events: none; opacity: 0.85; }
+
+/* Buttons */
+.btn-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.btn {
+  padding: 10px 24px;
+  border: none; border-radius: 8px;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+.btn-outline:hover { background: #eef2ff; }
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-ghost:hover { background: #f3f4f6; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #15803d; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Feedback */
+.feedback {
+  margin-top: 20px; padding: 16px;
+  border-radius: 8px; font-size: 15px; line-height: 1.7;
+}
+.feedback.correct { background: var(--success-bg); color: #166534; }
+.feedback.wrong { background: var(--danger-bg); color: #991b1b; }
+
+/* Progress */
+.progress-bar {
+  height: 6px; background: var(--border);
+  border-radius: 3px; margin-bottom: 16px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--primary);
+  border-radius: 3px; transition: width 0.3s;
+}
+
+/* Exam */
+.exam-setup {
+  text-align: center;
+  padding: 20px 0;
+}
+.exam-setup h2 { font-size: 22px; margin-bottom: 24px; }
+.setup-row {
+  display: flex; gap: 16px; justify-content: center;
+  flex-wrap: wrap; margin-bottom: 24px;
+}
+.setup-item {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px;
+}
+.setup-item label { font-size: 13px; color: var(--text-secondary); }
+.setup-item input {
+  width: 80px; padding: 10px;
+  font-size: 20px; text-align: center;
+  border: 2px solid var(--border); border-radius: 8px;
+}
+.exam-timer {
+  font-size: 24px; font-weight: 700; text-align: center;
+  margin-bottom: 16px; color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.exam-timer.warning { color: var(--warning); }
+.exam-timer.danger { color: var(--danger); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+/* Result */
+.result-card {
+  text-align: center;
+  padding: 32px 16px;
+}
+.result-score {
+  font-size: 64px; font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.result-detail { color: var(--text-secondary); margin: 16px 0; font-size: 16px; }
+.result-stats {
+  display: flex; gap: 16px; justify-content: center;
+  flex-wrap: wrap; margin: 20px 0;
+}
+.stat-box {
+  padding: 16px 24px; border-radius: var(--radius);
+  text-align: center; min-width: 90px;
+}
+.stat-box .stat-num { font-size: 28px; font-weight: 700; }
+.stat-box .stat-label { font-size: 13px; color: var(--text-secondary); }
+.stat-correct { background: var(--success-bg); }
+.stat-correct .stat-num { color: var(--success); }
+.stat-wrong { background: var(--danger-bg); }
+.stat-wrong .stat-num { color: var(--danger); }
+
+/* Wrong book */
+.wrong-list { display: flex; flex-direction: column; gap: 12px; }
+.wrong-item {
+  background: var(--card-bg); border-radius: var(--radius);
+  padding: 16px 20px; box-shadow: var(--shadow);
+  cursor: pointer; transition: all 0.15s;
+  border-left: 4px solid var(--danger);
+}
+.wrong-item:hover { box-shadow: var(--shadow-lg); }
+.wrong-item .wrong-stem { font-size: 15px; margin-bottom: 8px; }
+.wrong-item .wrong-info { font-size: 12px; color: var(--text-secondary); }
+
+/* Empty state */
+.empty-state {
+  text-align: center; padding: 60px 20px; color: var(--text-secondary);
+}
+.empty-state .empty-icon { font-size: 56px; margin-bottom: 16px; }
+.empty-state h3 { font-size: 18px; margin-bottom: 8px; color: var(--text); }
+
+/* Stats */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.stats-card {
+  background: var(--card-bg); border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow);
+  text-align: center;
+}
+.stats-card .big-num { font-size: 36px; font-weight: 700; color: var(--primary); }
+.stats-card .label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 12px 8px; }
+  .card { padding: 20px 16px; }
+  .question-stem { font-size: 16px; }
+  .nav-tab { font-size: 13px; padding: 8px 4px; }
+  .btn { padding: 8px 18px; font-size: 14px; }
+  .result-score { font-size: 48px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>我的题库</h1>
+    <p>党建知识 · 党的二十大 — 刷题练习工具</p>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="practice">刷题模式</button>
+    <button class="nav-tab" data-tab="exam">模拟考试</button>
+    <button class="nav-tab" data-tab="wrongbook">错题本</button>
+    <button class="nav-tab" data-tab="stats">统计</button>
+  </div>
+
+  <!-- Practice / Exam filters -->
+  <div class="filters" id="filters">
+    <select class="filter-select" id="filterSource">
+      <option value="all">全部来源</option>
+      <option value="党建基础知识">党建基础知识</option>
+      <option value="党的二十大题库">党的二十大题库</option>
+    </select>
+    <select class="filter-select" id="filterType">
+      <option value="all">全部题型</option>
+      <option value="单选题">单选题</option>
+      <option value="多选题">多选题</option>
+      <option value="判断题">判断题</option>
+    </select>
+    <select class="filter-select" id="filterDifficulty">
+      <option value="all">全部难度</option>
+      <option value="1">难度 1（简单）</option>
+      <option value="2">难度 2（中等）</option>
+    </select>
+    <span class="filter-count" id="filterCount">共 547 题</span>
+  </div>
+
+  <!-- Main content area -->
+  <div id="mainContent"></div>
+</div>
+
+<script>
+// ========== DATA ==========
+var ALL_QUESTIONS = [{"source": "党建基础知识", "index": 1, "type": "单选题", "score": 0, "difficulty": 0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "正是因为具有坚定的理想信念，李大钊站在被处决前慨然宣告：_____。", "answer": "A", "explanation": "", "options": {"A": "“不能因为你们绞死了我，就绞死了共产主义”", "B": "敌人只能砍下我们的头颅，决不能动摇我们的信仰!”", "C": "“砍头不要紧，只要主义真”", "D": "“可以牺牲我的生命，绝不可放弃我的信仰”"}}, {"source": "党建基础知识", "index": 2, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "正是因为具有坚定的理想信念，李大钊站在被处决前慨然宣告：_____。", "answer": "A", "explanation": "", "options": {"A": "“不能因为你们绞死了我，就绞死了共产主义”", "B": "敌人只能砍下我们的头颅，决不能动摇我们的信仰!”", "C": "“砍头不要紧，只要主义真”", "D": "“可以牺牲我的生命，绝不可放弃我的信仰”"}}, {"source": "党建基础知识", "index": 3, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "苏联共产党的领导人失去了对马克思主义的信仰，葬送了_____的苏维埃社会主义事业。", "answer": "D", "explanation": "", "options": {"A": "近50年", "B": "近60年", "C": "近65年", "D": "近70年"}}, {"source": "党建基础知识", "index": 4, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "习近平总书记曾指出，_____是邓小平同志一生最鲜明的政治品格。", "answer": "D", "explanation": "", "options": {"A": "为共产主义而奋斗", "B": "为理想而艰苦奋斗", "C": "坚持为人民服务", "D": "信念坚定"}}, {"source": "党建基础知识", "index": 5, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚定的理想信念、不懈的精神追求始终是共产党人的_____，也从来都是共产党人的强大优势。", "answer": "C", "explanation": "", "options": {"A": "目标", "B": "前进方向", "C": "标志", "D": "精神支柱"}}, {"source": "党建基础知识", "index": 6, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是衡量一名党员是否合格的根本标尺。", "answer": "B", "explanation": "", "options": {"A": "是不是拥护中国共产党", "B": "能不能坚持全心全意为人民服务", "C": "是否具有共产主义理想和信念", "D": "能否忠于祖国，忠于人民，忠于党"}}, {"source": "党建基础知识", "index": 7, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是马克思主义政党的本质属性。", "answer": "A", "explanation": "", "options": {"A": "先进性", "B": "共产主义", "C": "为无产阶级服务", "D": "为人民服务"}}, {"source": "党建基础知识", "index": 8, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“全心全意为人民服务,不惜牺牲个人的一切,为实现共产主义奋斗终身。”强调了共产党员要具有_____。", "answer": "D", "explanation": "", "options": {"A": "牺牲精神", "B": "奋斗精神", "C": "为人民服务精神", "D": "共产主义精神"}}, {"source": "党建基础知识", "index": 9, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备期既可以成为预备党员提高自身素质的过程，同时也有利于提高党的_____。", "answer": "C", "explanation": "", "options": {"A": "质量", "B": "先进性", "C": "战斗力", "D": "组织性"}}, {"source": "党建基础知识", "index": 10, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "实行预备期，根本目的是为了保证新党员_____。", "answer": "A", "explanation": "", "options": {"A": "质量", "B": "纯洁性", "C": "纪律性", "D": "组织性"}}, {"source": "党建基础知识", "index": 11, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的三大通过的党章规定劳动者的候补期是_____。", "answer": "A", "explanation": "", "options": {"A": "三个月", "B": "一年", "C": "一年以上", "D": "两年"}}, {"source": "党建基础知识", "index": 12, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "假如预备党员被延长预备期，延长时间可以为_____。", "answer": "C", "explanation": "", "options": {"A": "99天", "B": "169天", "C": "269天", "D": "369天"}}, {"source": "党建基础知识", "index": 13, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "确定入党积极分子为发展对象，最关键的要素是看发展对象是否_____。", "answer": "D", "explanation": "", "options": {"A": "具有先进性", "B": "端正入党动机", "C": "愿意为人民服务", "D": "基本具备党员的条件"}}, {"source": "党建基础知识", "index": 14, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "马克思主义认识论告诉我们，人们的正确认识要经过_____的过程，并不断循环往复才能获得。", "answer": "C", "explanation": "", "options": {"A": "学习—认识—实践—再认识", "B": "认识—实践—再认识—再实践", "C": "实践—认识—再实践—再认识", "D": "学习—实践—认识—再实践—真确认识"}}, {"source": "党建基础知识", "index": 15, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是无产阶级政党区别于其他政党的根本标志。", "answer": "A", "explanation": "", "options": {"A": "党的根本宗旨", "B": "党的先进性", "C": "共产主义远大理想", "D": "为全世界无产阶级奋斗"}}, {"source": "党建基础知识", "index": 16, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党组织把_____作为对申请入党同志的最基本的要求。", "answer": "B", "explanation": "", "options": {"A": "拥护共产党", "B": "端正入党动机", "C": "具有马克思主义理想", "D": "为人民服务"}}, {"source": "党建基础知识", "index": 17, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "入党积极分子经过_____的培养、教育才能被党组织列为发展对象。", "answer": "C", "explanation": "", "options": {"A": "半年", "B": "一年", "C": "一年以上", "D": "两年"}}, {"source": "党建基础知识", "index": 18, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中共七大党章规定：凡党员及候补党员，没有正当理由，在_____内不参加党的生活，不进行党所分配的工作，又不缴纳党费者，即认为自行脱党，由党的支部大会通过除名，并报告上级党委批准。", "answer": "B", "explanation": "", "options": {"A": "三个月", "B": "六个月", "C": "九个月", "D": "十二个月"}}, {"source": "党建基础知识", "index": 19, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中共九大党章极大的错误在于_____。", "answer": "D", "explanation": "", "options": {"A": "“左”错误明显", "B": "没有将“毛泽东思想”写入党章", "C": "将“文革”以来的错误保留在党章", "D": "把“林彪同志是毛泽东同志的亲密战友和接班人”写入了党章"}}, {"source": "党建基础知识", "index": 20, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党章的总纲是在_____增加的。", "answer": "B", "explanation": "", "options": {"A": "中共六大", "B": "中共七大", "C": "中共八大", "D": "中共九大"}}, {"source": "党建基础知识", "index": 21, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十九大党章的修改是_____的辩证统一。", "answer": "A", "explanation": "", "options": {"A": "变与不变", "B": "继承与创新", "C": "改革与不改革", "D": "继承传统与突破创新"}}, {"source": "党建基础知识", "index": 22, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中共_____党章增加了差额选举的规定。", "answer": "A", "explanation": "", "options": {"A": "十三大", "B": "十四大", "C": "十五大", "D": "十六大"}}, {"source": "党建基础知识", "index": 23, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是中国特色社会主义进入新时代的基本依据。", "answer": "B", "explanation": "", "options": {"A": "我国的经济水平", "B": "社会主要矛盾转化", "C": "中国特色社会主义道路", "D": "习近平新时代中国特色社会主义思想"}}, {"source": "党建基础知识", "index": 24, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的十八届中央委员会提出的《中国共产党章程（修正案）》对党章作出_____处修改。", "answer": "D", "explanation": "", "options": {"A": "101", "B": "103", "C": "105", "D": "107"}}, {"source": "党建基础知识", "index": 25, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“党徽党旗”最早被写进_____党章。", "answer": "A", "explanation": "", "options": {"A": "十六大", "B": "十七大", "C": "十八大", "D": "十九大"}}, {"source": "党建基础知识", "index": 26, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党章不仅明确提出“党政军民学、东西南北中，党是领导一切的”，而且在总结党的十八大以来从严治党成功经验基础上对党的建设新的伟大工程、实行全面从严治党提出新要求，其主旨是_____。", "answer": "A", "explanation": "", "options": {"A": "推动全面从严治党向纵深发展;", "B": "推动中国共产党向更好的方向发展", "C": "推动习近平新时代中国特色社会主义思想向前发展", "D": "推动全面建成小康社会、全面深化改革、全面依法治国、全面从严治党"}}, {"source": "党建基础知识", "index": 27, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是对党员和党员干部进行“两学一做”学习教育的基本要求。", "answer": "B", "explanation": "", "options": {"A": "严格遵循党章", "B": "原原本本学党章", "C": "反反复复学党章", "D": "仔仔细细琢磨党章"}}, {"source": "党建基础知识", "index": 28, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中共六大在_____召开。", "answer": "D", "explanation": "", "options": {"A": "上海", "B": "延安", "C": "北京", "D": "莫斯科"}}, {"source": "党建基础知识", "index": 29, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____制定了第一部党章，标志着中国共产党党章正式诞生。", "answer": "B", "explanation": "", "options": {"A": "中共一大", "B": "中共二大", "C": "中共三大", "D": "中共五大"}}, {"source": "党建基础知识", "index": 30, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "除了法律和政策规定范围内的个人利益和工作职权以外，所有党员都不得谋求任何私利和特权。这是自党的_____以来就固化于党章中的严格规定，是不可动摇和改变的。", "answer": "D", "explanation": "", "options": {"A": "中共八大", "B": "中共九大", "C": "中共十大", "D": "中共十二大"}}, {"source": "党建基础知识", "index": 31, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党第一次全国代表大会制定的《中国共产党纲领》共_____余字。", "answer": "A", "explanation": "", "options": {"A": "五百", "B": "一千", "C": "一千五百", "D": "两千"}}, {"source": "党建基础知识", "index": 32, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "人民立场是党的根本_____。", "answer": "B", "explanation": "", "options": {"A": "群众立场", "B": "政治立场", "C": "工作立场", "D": "组织立场"}}, {"source": "党建基础知识", "index": 33, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持党的领导，首先是_____。", "answer": "C", "explanation": "", "options": {"A": "坚持人民民主专政", "B": "坚持党的领导核心地位", "C": "坚持党中央的集中统一领导", "D": "坚持党的基本路线不动摇"}}, {"source": "党建基础知识", "index": 34, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____指出，中国共产党出问题，还是会出在党内。", "answer": "B", "explanation": "", "options": {"A": "毛泽东", "B": "邓小平", "C": "周恩来", "D": "习近平"}}, {"source": "党建基础知识", "index": 35, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "有效保持我们党的先进性和纯洁性需要_____。", "answer": "B", "explanation": "", "options": {"A": "认真学习马克思主义", "B": "始终保持党内政治生活的严肃性", "C": "用共产主义思想武装自己的头脑", "D": "始终牢记中国共产党是中国工人阶级的先锋队，同时是中华人民和中华民族的先锋队"}}, {"source": "党建基础知识", "index": 36, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是保持党内公信力和话语权的根本保障。", "answer": "C", "explanation": "", "options": {"A": "严肃党内政治生活", "B": "加强思想文化阵地建设", "C": "人民群众的支持和拥护", "D": "加强和巩固党的领导核心地位"}}, {"source": "党建基础知识", "index": 37, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是党内政治生活正常开展的根本保证。", "answer": "C", "explanation": "", "options": {"A": "民主集中制", "B": "严守组织纪律", "C": "党的基本路线", "D": "批评与自我批评"}}, {"source": "党建基础知识", "index": 38, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "考察识别干部特别是高级干部必须首先看是否_____。", "answer": "D", "explanation": "", "options": {"A": "坚信马克思主义", "B": "坚决维护党中央权威", "C": "坚信共产主义理想信念", "D": "坚定不移贯彻党的基本路线"}}, {"source": "党建基础知识", "index": 39, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是党最根本、最重要的纪律。", "answer": "A", "explanation": "", "options": {"A": "政治纪律", "B": "组织纪律", "C": "群众纪律", "D": "工作纪律"}}, {"source": "党建基础知识", "index": 40, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是党的生命。", "answer": "A", "explanation": "", "options": {"A": "党内民主", "B": "人民群众", "C": "共产主义理想信念", "D": "党章"}}, {"source": "党建基础知识", "index": 41, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党执政兴国的第一要务是_____。", "answer": "B", "explanation": "", "options": {"A": "改革", "B": "发展", "C": "创新", "D": "求实"}}, {"source": "党建基础知识", "index": 42, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是党的根本组织原则。", "answer": "C", "explanation": "", "options": {"A": "党管干部", "B": "首长负责制", "C": "民主集中制", "D": "集体领导制"}}, {"source": "党建基础知识", "index": 43, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "《关于新形势下党内政治生活的若干准则》提出，要把_____作为干部工作核心理念贯穿选人用人全过程。", "answer": "A", "explanation": "", "options": {"A": "公道正派", "B": "德才兼备", "C": "敢于担当", "D": "清正廉明"}}, {"source": "党建基础知识", "index": 44, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要坚持以_____为中心的发展思想。", "answer": "C", "explanation": "", "options": {"A": "经济", "B": "政治", "C": "人民", "D": "环境"}}, {"source": "党建基础知识", "index": 45, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是事业发展的骨干力量和决定因素。", "answer": "D", "explanation": "", "options": {"A": "人民群众", "B": "领导干部", "C": "高级知识分子", "D": "党员干部"}}, {"source": "党建基础知识", "index": 46, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“静以修身，俭以养德”是_____的“修身”之道。", "answer": "C", "explanation": "", "options": {"A": "朱子", "B": "孟子", "C": "诸葛亮", "D": "司马光"}}, {"source": "党建基础知识", "index": 47, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是治国理政的基本方式，也是反腐败的基本方式。", "answer": "B", "explanation": "", "options": {"A": "民主", "B": "法治", "C": "监督", "D": "民主集中制"}}, {"source": "党建基础知识", "index": 48, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "《中国共产党廉洁自律准则》，于_____起施行", "answer": "C", "explanation": "", "options": {"A": "2015年6月1日", "B": "2015年10月12日", "C": "2016年6月1日", "D": "2016年10月12日"}}, {"source": "党建基础知识", "index": 49, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是实现经济社会发展、民族团结进步、国家长治久安的根本保证。", "answer": "B", "explanation": "", "options": {"A": "人民民主", "B": "党的集中统一", "C": "党内民主", "D": "党的纪律"}}, {"source": "党建基础知识", "index": 50, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员干部要进一步编好_____，织密_____，冲破_____。", "answer": "D", "explanation": "", "options": {"A": "“关系网”“安全网”“防护网”", "B": "“防护网”“安全网”“关系网”", "C": "“关系网”“防护网”“安全网”", "D": "“安全网”“防护网”“关系网”"}}, {"source": "党建基础知识", "index": 51, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要把家风建设纳入_____。", "answer": "B", "explanation": "", "options": {"A": "《中国共产党章程》", "B": "《中国共产党廉洁自律准则》", "C": "《中国共产党监察体制》", "D": "《关于中国共产党家风建设的若干守则》"}}, {"source": "党建基础知识", "index": 52, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“享受让给人家，担子拣重的挑，吃苦在别人前头，享受在别人后头。这样的同志就是好同志。”_____同志就曾这样教导广大党员。", "answer": "A", "explanation": "", "options": {"A": "毛泽东", "B": "邓小平", "C": "贺龙", "D": "习近平"}}, {"source": "党建基础知识", "index": 53, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中共中央办公厅印发_____意味着在全国推开监察体制改革试点工作即将正式启动。", "answer": "C", "explanation": "", "options": {"A": "《中国共产党廉洁自律准则》", "B": "《中国共产党监察体制》", "C": "《关于在全国各地推开国家监察体制改革试点方案》", "D": "《中国共产党中央委员会关于修改宪法部分内容的建议》"}}, {"source": "党建基础知识", "index": 54, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____规定了党的重要制度和体制机制，在党内具有最高的权威性和最大的约束力。", "answer": "A", "explanation": "", "options": {"A": "党章", "B": "《宪法》", "C": "《党建》", "D": "《中国共产党廉洁自律准则》"}}, {"source": "党建基础知识", "index": 55, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们党一定要按照“三严三实”要求加强作风建设，坚持“严”字_____。", "answer": "B", "explanation": "", "options": {"A": "到底", "B": "当头", "C": "作则", "D": "托底"}}, {"source": "党建基础知识", "index": 56, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "为官之理，在于_____。", "answer": "A", "explanation": "", "options": {"A": "讲奉献", "B": "讲正义", "C": "清正廉明", "D": "公正无私"}}, {"source": "党建基础知识", "index": 57, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "最早提出“党性”这一概念的是_____。", "answer": "C", "explanation": "", "options": {"A": "马克思", "B": "恩格斯", "C": "列宁", "D": "斯大林"}}, {"source": "党建基础知识", "index": 58, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党性修养的核心要求是_____。", "answer": "B", "explanation": "", "options": {"A": "“三严三实”", "B": "保持和发扬党的先进性", "C": "加强对党员的思想道德教育", "D": "坚定共产主义理想信念"}}, {"source": "党建基础知识", "index": 59, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三严三实”中的“三严”是指严以修身、严以用权、_____。", "answer": "B", "explanation": "", "options": {"A": "严以治家", "B": "严以律己", "C": "严以执法", "D": "严以执纪"}}, {"source": "党建基础知识", "index": 60, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是焦裕禄一生最为厚重的底色和本色。", "answer": "A", "explanation": "", "options": {"A": "严与实", "B": "清与廉", "C": "公仆情怀", "D": "为民服务"}}, {"source": "党建基础知识", "index": 61, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党性修养的实质是_____。", "answer": "D", "explanation": "", "options": {"A": "一种品格涵养", "B": "一种能力素养", "C": "党员对自己的思想改造", "D": "共产党人自觉地进行本质改造"}}, {"source": "党建基础知识", "index": 62, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "修养的“修”是指_____。", "answer": "B", "explanation": "", "options": {"A": "修正", "B": "扶正", "C": "修整", "D": "学习，效仿"}}, {"source": "党建基础知识", "index": 63, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是党性修养的基础。", "answer": "C", "explanation": "", "options": {"A": "道德修养", "B": "思想修养", "C": "理论修养", "D": "科学文化修养"}}, {"source": "党建基础知识", "index": 64, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三严三实”中的“三实”是指谋事要实、创业要实、_____。", "answer": "D", "explanation": "", "options": {"A": "工作要实", "B": "做事要实", "C": "说话要实", "D": "做人要实"}}, {"source": "党建基础知识", "index": 65, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“共产党员的修养”与儒家讲的“修养”最大的区别是_____。", "answer": "B", "explanation": "", "options": {"A": "共产党人的修养以马克思主义为本源", "B": "共产党员的修养离不开革命的实践", "C": "党性修养是对中国传统文化的一种继承和超越", "D": "共产党员的修养究根到底是为了人民，而儒学的修养究根到底是为了统治者"}}, {"source": "党建基础知识", "index": 66, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是一个人世界观、人生观和价值观的直接体现。", "answer": "A", "explanation": "", "options": {"A": "道德修养", "B": "人格品行", "C": "精神境界", "D": "科学文化素质"}}, {"source": "党建基础知识", "index": 67, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的八大对党章进行修改，提出党员_____，对党员先进性和纯洁性作出明确规定。", "answer": "C", "explanation": "", "options": {"A": "八条义务和十条权利", "B": "七条义务和七条权利", "C": "十条义务和七条权利", "D": "八条权利和十条义务"}}, {"source": "党建基础知识", "index": 68, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "纯洁是一个政党区别于其他政党的特质在其_____上的反映。", "answer": "C", "explanation": "", "options": {"A": "行为", "B": "思想", "C": "程度", "D": "能力"}}, {"source": "党建基础知识", "index": 69, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "一些理想信念滑坡的党员假借_____之际,放松了对自己的要求、放宽了对纪律执行的要求。", "answer": "D", "explanation": "", "options": {"A": "解放思想，实事求是", "B": "转变思想，解放天性", "C": "改革开放，解放思想", "D": "解放思想、更新观念"}}, {"source": "党建基础知识", "index": 70, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员的先进性最终要体现在_____中。", "answer": "C", "explanation": "", "options": {"A": "入党誓词", "B": "执行命令", "C": "具体工作", "D": "履行义务"}}, {"source": "党建基础知识", "index": 71, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____上纯洁是党员纯洁性的核心。", "answer": "C", "explanation": "", "options": {"A": "思想", "B": "作风", "C": "信仰", "D": "行为"}}, {"source": "党建基础知识", "index": 72, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是共产党员所表现出来的不同于普通群众的基本性质。", "answer": "A", "explanation": "", "options": {"A": "先进性", "B": "组织性", "C": "先锋队性质", "D": "吃苦在前，享受在后"}}, {"source": "党建基础知识", "index": 73, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____始终是马克思主义政党根本的思想政治任务。", "answer": "C", "explanation": "", "options": {"A": "为人民服务", "B": "坚定共产主义理想信念", "C": "保持、发展先进性和纯洁性", "D": "加强党性修养"}}, {"source": "党建基础知识", "index": 74, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是发展党员工作的最后一道程序。", "answer": "B", "explanation": "", "options": {"A": "举行入党宣誓仪式", "B": "预备党员转正工作", "C": "上级党委审批作出决议", "D": "填写《中国共产党入党志愿书》"}}, {"source": "党建基础知识", "index": 75, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党支部定期听取党小组和联系人的汇报，_____对预备党员的表现情况讨论讲评一次，并实事求是地作出鉴定。", "answer": "C", "explanation": "", "options": {"A": "每半月或一月", "B": "每一月或一季度", "C": "每季度或半年", "D": "每半年或九个月"}}, {"source": "党建基础知识", "index": 76, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "申请入党的人，要有_____作为介绍人。", "answer": "B", "explanation": "", "options": {"A": "一名正式党员", "B": "两名正式党员", "C": "入党联系人和一名其他的正式党员", "D": "一名正式党员和一名党员干部"}}, {"source": "党建基础知识", "index": 77, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是转正申请的主体部分。", "answer": "B", "explanation": "", "options": {"A": "正文", "B": "汇报自己在预备期间的表现情况", "C": "写明入党后在党的教育下的收获", "D": "预备期间的表现和今后努力的方向"}}, {"source": "党建基础知识", "index": 78, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是与入党积极分子接触最近的一个层次。", "answer": "A", "explanation": "", "options": {"A": "党小组", "B": "党支部", "C": "培养联系人", "D": "党内外群众"}}, {"source": "党建基础知识", "index": 79, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是预备党员能否按期转正的重要依据。", "answer": "A", "explanation": "", "options": {"A": "群众意见", "B": "申请人个人意见", "C": "入党介绍人意见", "D": "领导干部意见"}}, {"source": "党建基础知识", "index": 80, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "入党前公示的时间一般_____。", "answer": "C", "explanation": "", "options": {"A": "7天", "B": "不少于3天", "C": "不少于７天", "D": "不少于3天，不超过7天"}}, {"source": "党建基础知识", "index": 81, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "审批接收新党员的时间为_____。", "answer": "D", "explanation": "", "options": {"A": "三个月", "B": "三个月内", "C": "少于六个月", "D": "三个月内，不超过六个月"}}, {"source": "党建基础知识", "index": 82, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "确定发展对象时间是_____。", "answer": "C", "explanation": "", "options": {"A": "党委会决定并上报后", "B": "党小组支委会集体讨论决定后", "C": "上级党委备案同意时间", "D": "党小组确定入党积极分子为发展对象时"}}, {"source": "党建基础知识", "index": 83, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党组织生活的主要形式不包括_____。", "answer": "C", "explanation": "", "options": {"A": "民主讨论式", "B": "思想汇报式", "C": "定期教育式", "D": "联谊活动式"}}, {"source": "党建基础知识", "index": 84, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是入党积极分子与党支部的纽带。", "answer": "C", "explanation": "", "options": {"A": "党小组", "B": "入党介绍人", "C": "培养联系人", "D": "党内外群众"}}, {"source": "党建基础知识", "index": 85, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "转正申请书一般在转正到期前_____为好。", "answer": "B", "explanation": "", "options": {"A": "十天", "B": "一两周", "C": "半个月", "D": "一个月"}}, {"source": "党建基础知识", "index": 86, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "用党章规定的党员标准规范预备党员的言行，体现党的工人阶级先锋队性质对党员的要求是加强对预备党员教育和管理工作的_____。", "answer": "B", "explanation": "", "options": {"A": "最根本方法", "B": "最根本目的", "C": "最基本方法", "D": "最基本目的"}}, {"source": "党建基础知识", "index": 87, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "最早的入党誓词形成于_____。", "answer": "D", "explanation": "", "options": {"A": "上海共产党早期组织成立后", "B": "中国共产党成立之际", "C": "中共二大会议召开时期", "D": "红军时期的井冈山革命根据地"}}, {"source": "党建基础知识", "index": 88, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是共产党员坚定信仰和践行誓词的前提与保证。", "answer": "A", "explanation": "", "options": {"A": "“对党忠诚”", "B": "“为人民服务”", "C": "“为共产主义奋斗终身”", "D": "“遵守党章”"}}, {"source": "党建基础知识", "index": 89, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "抗日战争时期，入党誓词是_____起草的。", "answer": "A", "explanation": "", "options": {"A": "陈云", "B": "毛泽东", "C": "孙立人", "D": "申伯纯"}}, {"source": "党建基础知识", "index": 90, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____时期的入党誓词明确反映出党的执政地位得到了确定。", "answer": "D", "explanation": "", "options": {"A": "抗日战争后期", "B": "解放战争时期", "C": "改革开放之后", "D": "中华人民共和国成立前后"}}, {"source": "党建基础知识", "index": 91, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "纵观我们党各个历史时期的入党誓词，_____是永恒的内容。", "answer": "B", "explanation": "", "options": {"A": "“对党忠诚”", "B": "“永不叛党”", "C": "“为共产主义奋斗终身”", "D": "“随时准备为党和人民牺牲一切”"}}, {"source": "党建基础知识", "index": 92, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____统揽入党誓词的全文。", "answer": "A", "explanation": "", "options": {"A": "“我志愿”", "B": "“对党忠诚”", "C": "“为共产主义奋斗终身”", "D": "“随时准备为党和人民牺牲一切”"}}, {"source": "党建基础知识", "index": 93, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "毛泽东在_____较规范地提出了入党誓词。", "answer": "B", "explanation": "", "options": {"A": "宁冈砻市", "B": "酃县水口街叶家祠", "C": "龙岩市上杭县古田", "D": "瑞金市叶坪乡叶坪村"}}, {"source": "党建基础知识", "index": 94, "type": "多选题", "score": 0, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们党的理想信念不是空的，也不是虚幻的，而是_____。", "answer": "A;B;C", "explanation": "", "options": {"A": "建立在对科学理论的理性认同上", "B": "建立在对历史规律的正确认识上", "C": "建立在对基本国情的准确把握上", "D": "建立在人民群众的基础上"}}, {"source": "党建基础知识", "index": 95, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "衡量一名共产党员、一名领导干部是否具有共产主义远大理想，是有客观标准的，那就要看他_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "能否吃苦在前、享受在后", "B": "能否勤奋工作、廉洁奉公", "C": "能否坚持全心全意为人民服务的根本宗旨", "D": "能否为理想而奋不顾身去拼搏、去奋斗、去献出自己的全部精力乃至生命"}}, {"source": "党建基础知识", "index": 96, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____期间，党章取消了预备期的规定。", "answer": "C;D", "explanation": "", "options": {"A": "中共七大", "B": "中共八大", "C": "中共九大", "D": "中共十大"}}, {"source": "党建基础知识", "index": 97, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "习近平总书记特别强调广大党员要做到_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "政治合格", "B": "品德合格", "C": "执行纪律合格", "D": "发挥作用合格"}}, {"source": "党建基础知识", "index": 98, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "对于候补党员，教育他们认识党章和党的纲领与政策，并使他们确立共产党人的基本观点，如_____等，是非常重要的。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "劳动观点", "B": "组织观点", "C": "群众观点", "D": "实事求是的唯物观点"}}, {"source": "党建基础知识", "index": 99, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员标准由_____内容构成。", "answer": "A;C;D", "explanation": "", "options": {"A": "加入中国共产党的条件", "B": "认真学习马克思列宁主义思想", "C": "做一名共产党员的基本要求", "D": "党员的基本义务和权利"}}, {"source": "党建基础知识", "index": 100, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "习近平总书记在给一名老党员的回信中指出，_____是共产党人的优秀品质。", "answer": "A;B;D", "explanation": "", "options": {"A": "忠于党", "B": "忠于人民", "C": "忠于国家", "D": "无私奉献"}}, {"source": "党建基础知识", "index": 101, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "申请入党的人在递交入党申请书后根据本人表现情况，经过_____同意，可以被确定为入党积极分子。", "answer": "C;D", "explanation": "", "options": {"A": "入党介绍人", "B": "党内人士", "C": "党支部研究", "D": "党员和群众民主推荐"}}, {"source": "党建基础知识", "index": 102, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党章指出，中国共产党是_____的先锋队。", "answer": "A;B;C", "explanation": "", "options": {"A": "中国人民", "B": "中华民族", "C": "中国工人阶级", "D": "中华人民共和国"}}, {"source": "党建基础知识", "index": 103, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "入党的同志首先要树立_____，在任何情况下都做到毫不动摇。", "answer": "A;D", "explanation": "", "options": {"A": "共产主义远大理想", "B": "拥护中国共产党的信念", "C": "为人民服务的信念", "D": "中国特色社会主义坚定信念"}}, {"source": "党建基础知识", "index": 104, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党组织对发展对象的_____要进行全面的考察。", "answer": "A;B;D", "explanation": "", "options": {"A": "思想觉悟", "B": "政治品质", "C": "学习态度", "D": "工作表现"}}, {"source": "党建基础知识", "index": 105, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "认真接受党组织的培训对提高自己的_____，有着重要的作用。", "answer": "A;B;D", "explanation": "", "options": {"A": "政治素质", "B": "业务素质", "C": "思想素质", "D": "工作能力"}}, {"source": "党建基础知识", "index": 106, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党组织要对入党积极分子进行党的_____等内容的教育。", "answer": "B;C;D", "explanation": "", "options": {"A": "基本方针", "B": "基本理论", "C": "基本路线", "D": "基本知识"}}, {"source": "党建基础知识", "index": 107, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十四大党章第一次把_____写入党章", "answer": "B;C", "explanation": "", "options": {"A": "“党禁止任何形式的个人崇拜”", "B": "建设有中国特色的社会主义的理论", "C": "党的基本路线和各项方针政策", "D": "邓小平理论以及“解放思想，实事求是”"}}, {"source": "党建基础知识", "index": 108, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "经过多年来尤其是党的十八大以来的探索，我们党对_____的认识达到新高度。", "answer": "A;B;D", "explanation": "", "options": {"A": "共产党执政规律", "B": "社会主义建设规律", "C": "历史发展进步规律", "D": "人类社会发展规律"}}, {"source": "党建基础知识", "index": 109, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的_____等是马克思主义政党赖以安身立命的根本。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "性质", "B": "宗旨", "C": "最终目标", "D": "组织原则"}}, {"source": "党建基础知识", "index": 110, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是全党同志的必修课，也是“两学一做”学习教育的起点和基础。", "answer": "A;D", "explanation": "", "options": {"A": "认真学习党章", "B": "仔细研究党章", "C": "深入思考党章", "D": "严格遵守党章"}}, {"source": "党建基础知识", "index": 111, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党一贯把_____作为加强和改进党的建设的重要基础性工作，坚持不懈地加以推进。", "answer": "A;B", "explanation": "", "options": {"A": "制定和完善党章", "B": "学习和贯彻党章", "C": "推广和深入学习党章", "D": "加强党员对党章的学习"}}, {"source": "党建基础知识", "index": 112, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "树立强烈的党章意识，如此方能做到_____。", "answer": "B;C;D", "explanation": "", "options": {"A": "心中有党", "B": "党要管党", "C": "从严治党", "D": "依规治党"}}, {"source": "党建基础知识", "index": 113, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "如果党章意识不强、学习党章不力，甚至将党章束之高阁，就会出现_____等问题。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "党的观念淡漠", "B": "理想信念动摇", "C": "组织纪律涣散", "D": "违反党纪党规"}}, {"source": "党建基础知识", "index": 114, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____既是树立党章意识的前提，又是强化党章意识的落脚点。", "answer": "A;C", "explanation": "", "options": {"A": "学习党章", "B": "熟记党章", "C": "遵守党章", "D": "践行党章"}}, {"source": "党建基础知识", "index": 115, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "《中国共产党纲领》对党的_____作出明确的规定。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "组织章程", "B": "组织原则", "C": "组织机构", "D": "组织发展"}}, {"source": "党建基础知识", "index": 116, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "对属于部门和地方职权范围内的工作部署，要以贯彻党中央决策部署为前提，发挥积极性、主动性、创造性，但_____。", "answer": "A;B;C", "explanation": "", "options": {"A": "决不允许自行其是、各自为政", "B": "决不允许有令不行、有禁不止", "C": "决不允许搞上有政策、下有对策", "D": "决不允许合意的执行、不合意的不执行"}}, {"source": "党建基础知识", "index": 117, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持民主生活会和组织生活会制度，会上要_____。", "answer": "A;B;C", "explanation": "", "options": {"A": "认真查摆问题", "B": "深刻剖析根源", "C": "明确整改方向", "D": "广泛听取意见"}}, {"source": "党建基础知识", "index": 118, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "凡属重大问题，要按照_____的原则。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "个别酝酿", "B": "集体领导", "C": "会议决定", "D": "民主集中"}}, {"source": "党建基础知识", "index": 119, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "必须把_____作为加强和规范党内政治生活的根本要求。", "answer": "C;D", "explanation": "", "options": {"A": "批评与自我批评", "B": "保持党的先进性和纯洁性", "C": "坚持全心全意为人民服务的根本宗旨", "D": "保持党同人民群众的血肉联系"}}, {"source": "党建基础知识", "index": 120, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "忠于党和人民事业，_____，光明磊落，表里如一，是共产党人应有的品质。", "answer": "A;C;D", "explanation": "", "options": {"A": "说老实话", "B": "当老好人", "C": "做老实事", "D": "当老实人"}}, {"source": "党建基础知识", "index": 121, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "纪律严明是全党_____前进的重要保障。", "answer": "A;B;D", "explanation": "", "options": {"A": "统一意志", "B": "统一行动", "C": "统一作风", "D": "步调一致"}}, {"source": "党建基础知识", "index": 122, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是保持党的团结统一的思想基础。", "answer": "B;C", "explanation": "", "options": {"A": "马克思列宁主义", "B": "共产主义远大理想", "C": "中国特色社会主义共同理想", "D": "实现中国梦伟大理想"}}, {"source": "党建基础知识", "index": 123, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "新形势下加强和规范党内政治生活，必须以党章为根本遵循，坚持党的_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "政治路线", "B": "思想路线", "C": "组织路线", "D": "群众路线"}}, {"source": "党建基础知识", "index": 124, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "全党同志必须把对_____作为毕生追求。", "answer": "A;B", "explanation": "", "options": {"A": "马克思主义的信仰", "B": "社会主义和共产主义的信念", "C": "共同理想的信念", "D": "全心全意为人民服务"}}, {"source": "党建基础知识", "index": 125, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员、干部特别是高级干部在大是大非面前_____。", "answer": "B;C;D", "explanation": "", "options": {"A": "不能不发言", "B": "不能态度暧昧", "C": "不能动摇基本政治立场", "D": "不能被错误言论所左右"}}, {"source": "党建基础知识", "index": 126, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "反对形式主义，重在解决_____等问题。", "answer": "A;C;D", "explanation": "", "options": {"A": "作风飘浮、工作不实", "B": "脱离实际、脱离群众", "C": "文山会海、表面文章", "D": "贪图虚名、弄虚作假"}}, {"source": "党建基础知识", "index": 127, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚决维护党中央权威，必须坚持_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "少数服从多数", "B": "党员个人服从党的组织", "C": "下级组织服从上级组织", "D": "全党各个组织和全体党员服从党的全国代表大会和中央委员会"}}, {"source": "党建基础知识", "index": 128, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "作为一名党员干部，要牢记_____，自觉接受监督。", "answer": "B;C;D", "explanation": "", "options": {"A": "人民就是主人", "B": "权力就是责任", "C": "干部就是公仆", "D": "领导就是服务"}}, {"source": "党建基础知识", "index": 129, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要学习弘扬焦裕禄同志_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "“心中装着全体人民、唯独没有他自己”的公仆情怀", "B": "“敢教日月换新天”“革命者要在困难面前逞英雄”的奋斗精神", "C": "“凡事探求真理”“吃别人嚼过的馍没味道”的求实作风", "D": "艰苦朴素、廉洁奉公、“任何时候都不搞特殊化”的道德情操"}}, {"source": "党建基础知识", "index": 130, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们的权力是党和人民赋予的，是为党和人民做事用的，只能用来_____。", "answer": "A;B;C", "explanation": "", "options": {"A": "为党分忧", "B": "为国干事", "C": "为民谋利", "D": "为人出力"}}, {"source": "党建基础知识", "index": 131, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中央纪委和各级纪律检查机关牢固树立_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "政治意识", "B": "大局意识", "C": "核心意识", "D": "看齐意识"}}, {"source": "党建基础知识", "index": 132, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员领导干部特别是高级领导干部，必须遵守政治规矩，以更强的_____要求自己。", "answer": "A;B;C", "explanation": "", "options": {"A": "党性意识", "B": "政治觉悟", "C": "组织观念", "D": "道德理念"}}, {"source": "党建基础知识", "index": 133, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员的工作关系包括_____。", "answer": "A;B;D", "explanation": "", "options": {"A": "领导秘书关系", "B": "上下级关系", "C": "异性关系", "D": "官商关系"}}, {"source": "党建基础知识", "index": 134, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党章集中体现了党的_____。", "answer": "B;C;D", "explanation": "", "options": {"A": "党的纪律", "B": "性质和宗旨", "C": "党的重要主张", "D": "党的理论和路线方针政策"}}, {"source": "党建基础知识", "index": 135, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "如今，随着生活水平的提高，有的党员却淡忘了吃苦精神，_____。", "answer": "A;B;C", "explanation": "", "options": {"A": "不敢吃苦", "B": "不想吃苦", "C": "不愿吃苦", "D": "不能吃苦"}}, {"source": "党建基础知识", "index": 136, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三严”与“三实”相互联系、相辅相成、不可分割，“三严”是_____。", "answer": "B;C", "explanation": "", "options": {"A": "目标", "B": "根本", "C": "出发点", "D": "落脚点"}}, {"source": "党建基础知识", "index": 137, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们党在这个新的历史起点上，正在进行的伟大斗争的新的历史特点是_____。", "answer": "A;C;D", "explanation": "", "options": {"A": "改革发展稳定任务之重前所未有", "B": "社会经济文化方面问题之多前所未有", "C": "矛盾风险挑战之多前所未有", "D": "我们党的自身建设和治国理政的考验之大前所未有"}}, {"source": "党建基础知识", "index": 138, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“政治过硬”问题最核心的问题就是要牢固树立_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "大局意识", "B": "核心意识", "C": "看齐意识", "D": "政治意识"}}, {"source": "党建基础知识", "index": 139, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三严三实”体现了_____的辩证统一。", "answer": "A;B;D", "explanation": "", "options": {"A": "做人与做事", "B": "固本与强基", "C": "理论与实际", "D": "内在自觉与外在约束"}}, {"source": "党建基础知识", "index": 140, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员领导干部个人品德的最高境界是_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "做一个高尚的人", "B": "一个纯粹的人", "C": "一个有道德的人", "D": "一个脱离了低级趣味的人"}}, {"source": "党建基础知识", "index": 141, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "对于中国共产党来说，党性是_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "灵魂和本质", "B": "衡量党员立场和觉悟的准绳", "C": "党员立身、立业、立言、立德的基石", "D": "无产者阶级性最高而集中的表现"}}, {"source": "党建基础知识", "index": 142, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "创业要实就是要脚踏实地真抓实干，敢于担当责任，勇于直面矛盾，善于解决问题，努力创造经得起_____检验的实绩。", "answer": "A;C;D", "explanation": "", "options": {"A": "实践", "B": "国家", "C": "人民", "D": "历史"}}, {"source": "党建基础知识", "index": 143, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三严三实”要求从思想层面和实践层面对党员干部的_____等作了系统精辟的概括。", "answer": "A;B;C", "explanation": "", "options": {"A": "精神状态", "B": "谋事理念", "C": "工作方法", "D": "执政行为"}}, {"source": "党建基础知识", "index": 144, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "谋事要实就是要从实际出发谋划事业和工作，使_____符合实际情况、符合客观规律、符合科学精神。", "answer": "A;B;D", "explanation": "", "options": {"A": "政策", "B": "点子", "C": "办法", "D": "方案"}}, {"source": "党建基础知识", "index": 145, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "改革已进入深水区，许多领域的改革都是_____。", "answer": "B;C;D", "explanation": "", "options": {"A": "多个矛盾互相影响", "B": "多种因素互相交织", "C": "多种利益互相牵绊", "D": "多重风险累积叠加"}}, {"source": "党建基础知识", "index": 146, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "理想信念不坚定的表现有_____。", "answer": "A;C", "explanation": "", "options": {"A": "在重大原则性问题上态度暧昧、立场动摇、人云亦云", "B": "不把心思和精力放在工作上，热衷于做表面文章", "C": "贪图眼前的舒适生活，不愿为实现远大理想牺牲奉献，满足于糊里糊涂当官、浑浑噩噩度日", "D": "对别人讲原则提要求，对自己和身边人搞特殊化，热衷搞庸俗关系和畸形的圈子文化"}}, {"source": "党建基础知识", "index": 147, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "习近平指出，人格魅力是党的干部所应具备的_____优良品质的外在表现。", "answer": "A;B;D", "explanation": "", "options": {"A": "公正无私", "B": "以身作则", "C": "一心为公", "D": "言行一致"}}, {"source": "党建基础知识", "index": 148, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "以下这些人中，哪些人是党的叛徒？", "answer": "A;B;C", "explanation": "", "options": {"A": "蔡孝乾", "B": "龚楚", "C": "周佛海", "D": "刘义权"}}, {"source": "党建基础知识", "index": 149, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "以下这些人中，哪些人不是党的叛徒？", "answer": "A;D", "explanation": "", "options": {"A": "张国春", "B": "令计划", "C": "王守业", "D": "张蕴钰"}}, {"source": "党建基础知识", "index": 150, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "八一南昌起义揭开了中国共产党_____的序幕。", "answer": "B;C;D", "explanation": "", "options": {"A": "武装斗争", "B": "创建人民军队", "C": "武装夺取政权", "D": "独立领导革命战争"}}, {"source": "党建基础知识", "index": 151, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员干部保持先进性和纯洁性，靠_____。", "answer": "A;C;D", "explanation": "", "options": {"A": "组织", "B": "监察制度", "C": "自身努力", "D": "人民监督"}}, {"source": "党建基础知识", "index": 152, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "做到政治上纯洁，需要_____。", "answer": "A;B", "explanation": "", "options": {"A": "坚持以经济建设为中心", "B": "坚持改革开放的基本路线", "C": "严格坚持党章所规定的共产党员标准和领导干部条件"}}, {"source": "党建基础知识", "index": 153, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要在学习上以身作则，把学习当成一种生活态度、工作责任、精神追求和境界要求，争做_____。", "answer": "A;B;D", "explanation": "", "options": {"A": "熟读历史典故的求知者", "B": "熟谙时代精神的好学者", "C": "熟悉共产主义的接班者", "D": "熟用创新经验的开拓者"}}, {"source": "党建基础知识", "index": 154, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的_____是党的建设的永恒主题。", "answer": "B;C", "explanation": "", "options": {"A": "思想建设", "B": "执政能力建设", "C": "先进性和纯洁性建设", "D": "纪律建设和制度建设"}}, {"source": "党建基础知识", "index": 155, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "先进性和纯洁性贯穿于党的_____中。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "性质", "B": "宗旨", "C": "任务", "D": "全部工作"}}, {"source": "党建基础知识", "index": 156, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员干部唯有_____，才能履好职、尽好责。", "answer": "A;C;D", "explanation": "", "options": {"A": "时时振奋精神", "B": "人人争当模范", "C": "事事真抓实干", "D": "处处以身作则"}}, {"source": "党建基础知识", "index": 157, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要有针对性地制定对预备党员的教育形式和考察方式，如_____等。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "集中培训", "B": "自我教育", "C": "典型导向", "D": "进行党课教育"}}, {"source": "党建基础知识", "index": 158, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员参加党的组织生活是对党员_____的一项组织措施。", "answer": "A;B;D", "explanation": "", "options": {"A": "加强教育管理", "B": "进行批评监督", "C": "增强党性修养", "D": "促进党员发挥模范作用"}}, {"source": "党建基础知识", "index": 159, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员要成为一名合格的正式党员，需要_____。", "answer": "B;C", "explanation": "", "options": {"A": "靠入党介绍人的介绍", "B": "靠党组织加强对他们的教育和考察", "C": "靠自己严格按照党章规定的党员标准去做", "D": "靠自己认真学习，听从上级领导的指挥"}}, {"source": "党建基础知识", "index": 160, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党组织应针对预备党员的实际情况和群众反映，经常找他们谈心，了解他们的思想认识、工作表现和履行党员义务情况，考察他们的_____等方面的情况。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "原则性", "B": "政治觉悟", "C": "思想表现", "D": "组织纪律性"}}, {"source": "党建基础知识", "index": 161, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "对发展对象进行短期集中培训，培训时间一般_____。", "answer": "A;C", "explanation": "", "options": {"A": "不少于三天", "B": "不超过七天", "C": "不少于二十四个学时", "D": "不少于两周"}}, {"source": "党建基础知识", "index": 162, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员要把党组织的教育和管理作为自己_____的必经之路。", "answer": "A;B;D", "explanation": "", "options": {"A": "提高素质", "B": "增强党性", "C": "增强纪律性", "D": "端正入党动机"}}, {"source": "党建基础知识", "index": 163, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党支部委员将党支部大会关于接收预备党员的决议填写在《入党志愿书》上后，连同本人_____报上级党组织审批。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "培养教育", "B": "政审材料", "C": "入党申请书", "D": "考察材料"}}, {"source": "党建基础知识", "index": 164, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "培训预备党员的内容主要是党的_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "作风", "B": "基本理论", "C": "基本知识", "D": "优良传统"}}, {"source": "党建基础知识", "index": 165, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "不能确定为发展对象的有_____。", "answer": "B;C;D", "explanation": "", "options": {"A": "学习不努力", "B": "先进性不明显", "C": "群众威信不高", "D": "不具备党员条件"}}, {"source": "党建基础知识", "index": 166, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员转正后，应将其_____交党委存入本人人事档案。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "政审材料", "B": "《入党志愿书》", "C": "入党和转正申请书", "D": "教育考察的材料"}}, {"source": "党建基础知识", "index": 167, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "如果不加强管理，预备党员教育没有一定的规章制度，就难免受人们主观因素的影响和社会上其他因素的干扰，使预备党员教育工作出现_____的现象。", "answer": "A;C;D", "explanation": "", "options": {"A": "时有时无", "B": "秩序混乱", "C": "时紧时松", "D": "教育内容凌乱"}}, {"source": "党建基础知识", "index": 168, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "短期集中培训一般由_____负责组织。", "answer": "B;D", "explanation": "", "options": {"A": "党小组", "B": "基层党委", "C": "基层党校", "D": "县级党委组织部门"}}, {"source": "党建基础知识", "index": 169, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "以实际行动争取早日入党，在执行纪律合格方面，重点是_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "执行党的决定", "B": "服从组织分配", "C": "严守党的纪律", "D": "增强组织纪律性"}}, {"source": "党建基础知识", "index": 170, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "与党的先进性要求不相适应的有_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "脱离群众", "B": "消极腐败", "C": "党员能力不足", "D": "理想信念动摇"}}, {"source": "党建基础知识", "index": 171, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "入党誓词是_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "你内心的炽热独白", "B": "驱策你不断前进的动力", "C": "所有党员共同的虔诚信念", "D": "时刻提醒你恪守党员规矩的“思想钢印”"}}, {"source": "党建基础知识", "index": 172, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "邓平寿被老百姓亲切地称为_____。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "“草鞋书记”", "B": "“泥脚书记”", "C": "“田坎书记”", "D": "“挎包书记”"}}, {"source": "党建基础知识", "index": 173, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____只有通过每一位党员的行为体现出来，才能为广大人民群众所认识。", "answer": "B;D", "explanation": "", "options": {"A": "党员的先进性", "B": "全心全意为人民服务的宗旨", "C": "为共产主义奋斗终身的信念", "D": "“立党为公、执政为民”的理念"}}, {"source": "党建基础知识", "index": 174, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "实现党员的价值，传承“红色基因”，要_____。", "answer": "A;B;C", "explanation": "", "options": {"A": "把胆识体现在“敢干事”上", "B": "把能力展现在“会干事”上", "C": "把目标落实在“干成事”上", "D": "把精力牢放在“干实事”上"}}, {"source": "党建基础知识", "index": 175, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "抗战时期入党誓词中的“坚决执行党的决议”，是_____。", "answer": "B;C", "explanation": "", "options": {"A": "对党忠诚的要求", "B": "对全党意志高度统一的要求", "C": "全党反对分裂、坚持团结的保证", "D": "对党员在行动力上的根本要求"}}, {"source": "党建基础知识", "index": 176, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "_____是从信仰方面对共产党员提出的基本要求。", "answer": "B;C", "explanation": "", "options": {"A": "“对党忠诚”", "B": "“拥护党的纲领”", "C": "“为共产主义奋斗终身”", "D": "“随时准备为党和人民牺牲一切”"}}, {"source": "党建基础知识", "index": 177, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员能够带头执行党的路线、方针和政策，严格遵守党的纪律和国家的法律，吃苦在前，享受在后，做到_____，就能够在群众中树立良好的形象。", "answer": "A;C;D", "explanation": "", "options": {"A": "清廉", "B": "奉献", "C": "务实", "D": "为民"}}, {"source": "党建基础知识", "index": 178, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "政治纪律是党的纪律中_____的纪律。", "answer": "B;C;D", "explanation": "", "options": {"A": "最核心", "B": "最重要", "C": "最根本", "D": "最关键"}}, {"source": "党建基础知识", "index": 179, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持对马克思主义的信仰，是共产党人的政治本色。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 180, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "发展对象要经受党组织一年以上的考验时间。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 181, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员的义务同正式党员一样，预备党员的权利，除了没有表决权、选举权和被选举权以外，其他同正式党员一样。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 182, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员要经过一年预备期的考察，才有可能转正。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 183, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "国家法律是依据广大人民群众的意志制定的。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 184, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在发展新党员之前，发展对象无论是普通工人、农民，还是专家、学者、名人，基层党委都要通过适当方式，组织发展对象进行短期集中培训，以提高他们的觉悟。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 185, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "发展对象要时刻以共产党员的标准要求自己。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 186, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "向党组织汇报，要忠诚老实，有什么就说什么。要敢于谈出自己的缺点，不要担心把真实思想亮出来会影响党组织对自己的看法。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 187, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "参加工作时间较短的人，还没有为党和人民做多少工作，没有申请入党的资格，必须等做出了成绩后才能向党组织申请。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 188, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十九大党章第三条规定了党员必须履行的八项义务。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 189, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "作为共产党员，必须要严格遵守党章这一党内最高法规。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 190, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党内一定程度上存在的党章党规意识薄弱，实质是党的观念淡漠、理想信念淡漠的突出表现。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 191, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中共五大通过的党章条目之多堪称党章史上之最。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 192, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中共六大通过的党章没有提及“毛泽东思想”。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 193, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中共十二大党章提出了社会主义精神文明是社会主义的重要特征。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 194, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的十五大把邓小平理论作为指导思想写入党章。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 195, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我国已经从“现代化国家”变为“现代化强国”。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 196, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "学习党章是全体党员的基本功。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 197, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "新形势下，党领导人民全面深化改革，是为了推动中国特色社会主义制度自我完善和发展。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 198, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "各部门各地方党组织和党员领导干部可以向党中央提出建议，但不得擅自作出决定和对外发表主张。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 199, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员可以以私人名义信教，但不可以参与邪教，不可以搞封建迷信。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 200, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员有权在党的会议上发表不同意见，对党的决议和政策如有不同意见，在坚决执行的前提下，可以声明保留，并且可以把自己的意见向党的上级组织直至党中央提出。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 201, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的组织生活是党内政治生活的重要内容和载体。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 202, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "对党性不强的党员，应及时进行批评教育，限期改正，经教育仍无转变的，应劝其退党或除名。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 203, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员有权向党负责地揭发、检举党的任何组织和任何党员违纪违法的事实，提倡实名举报。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 204, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "领导干部要以普通党员身份参加所在党支部或党小组的组织生活。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 205, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "不讲监督的信任就是轻信，放弃监督的信任就是放纵。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 206, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我国人均国内生产总值目前在世界上占绝对优势，甚至超越所有发达国家。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 207, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "心不廉则无所不取，心无防则无所不为。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 208, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党规党纪严于国家法律。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 209, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党在任何时候都要把群众利益放在第一位。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 210, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员干部只有做到公私分明、先公后私、公而忘私，才能成为一名优秀的领导干部。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 211, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三严三实”是好干部的标准。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 212, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "没有远大理想，不是合格的党员干部；离开现实工作空谈远大理想，也不是合格的党员干部。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 213, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党人的党性修养是马克思主义党性原则与中华民族优秀文化传统相结合的产物。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 214, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的先进性是天生的。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 215, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "一个共产党员的理论修养、理论水平，关键是看其读了多少经典著作、背过多少经典名句。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 216, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "只要有了坚定的理想信念，才能坚守共产党人的精神追求。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 217, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "如果离开“三严”的“严”字，就会信仰迷失。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 218, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "作风问题抓和不抓都一样，只有动真格打硬仗，才能扫除顽瘴痼疾，取得人民满意的实效。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 219, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "2014年６月30日，习近平总书记在主持中央政治局第十六次集体学习时强调，党的作风就是党的形象。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 220, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的作风本身就是党员党性在外部表现出来的整体性特征。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 221, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "国家富强、民族振兴、人民幸福，根本上取决于党员队伍是否先进纯洁、能否担当重任。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 222, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "先进性适用一定的条件和范围，在变化了的条件下，先进性的内容和范围必随之发生变化。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 223, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "保持党的先进性，要抓住先进性这一核心。这一核心指党的先进性始终是随着社会发展尤其是时代变革和具体实践而发展变化的，在不同的历史阶段、历史时期有着不同内容和要求。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 224, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员干部只有充分认清党所处的环境和面临的状况，在正确把握大局中不断增强忧患意识，才能真正感到保持先进性和纯洁性的紧迫性与必要性，充分激发保持先进性和纯洁性的内生动力。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 225, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员可以参加党的组织生活。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 226, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员可以参加党员表彰大会。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 227, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "填写《入党志愿书》是一个人申请加入中国共产党的主要依据之一。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 228, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "发展对象成为预备党员后可以松口气。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 229, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员必须面向党旗进行入党宣誓。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 230, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "发展对象要进行短期集中培训，未经培训的，不能发展入党。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 231, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员发展对象和新党员首先要做学习的模范。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 232, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "马克思、恩格斯创建共产主义者同盟时候的入盟誓词就旗帜鲜明地要求“共产主义者同盟”的党员立下“消灭私有制、建立共（公）有制”的誓言。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 233, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“永不叛党”是贯穿中国共产党革命、建设和改革的铁的纪律。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 234, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员在现实生活中有多重身份，既有社会的职业身份，又有私人领域的家庭角色，其中党员身份是第一位的。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 235, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "共产党员讲奉献并不是完全不讲个人利益。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 236, "type": "多选题", "score": 0, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "下列属于十九大党章新写入的内容有______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "“一带一路”建设", "B": "致力于中华民族伟大复兴的爱国者", "C": "不断增强人民群众获得感", "D": "军民融合发展战略"}}, {"source": "党建基础知识", "index": 237, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "下列属于中共四大的内容有______。", "answer": "A;B;D", "explanation": "", "options": {"A": "提出了无产阶级领导权问题", "B": "提出了工农联盟问题", "C": "提出了划清与资产阶级的界限问题", "D": "提出了新民主主义革命的基本思想要点"}}, {"source": "党建基础知识", "index": 238, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "土地革命战争时期，中国的红色政权能够存在与发展的主观条件有______。", "answer": "C;D", "explanation": "", "options": {"A": "中国是几个帝国主义国家间接统治的政治经济发展不平衡的半殖民地半封建的大国", "B": "第一次大革命的影响", "C": "共产党组织的坚强有力和它的正确政策", "D": "相当力量的正式红军的存在"}}, {"source": "党建基础知识", "index": 239, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "抗日战争胜利的历史意义是______。", "answer": "B;C;D", "explanation": "", "options": {"A": "结束了中国半封建半殖民地的历史", "B": "中国人民自近代以来第一次取得的反帝斗争的完全胜利", "C": "为民主革命在全国的胜利奠定了基础", "D": "为世界反法西斯战争的胜利作出了巨大贡献"}}, {"source": "党建基础知识", "index": 240, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "1920年秋至1921年春，______等在武汉成立共产主义小组，开展共产主义的宣传和组织活动。", "answer": "A;B;C", "explanation": "", "options": {"A": "董必武", "B": "陈潭秋", "C": "包惠僧", "D": "毛泽东"}}, {"source": "党建基础知识", "index": 241, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "南昌起义的领导人有______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "周恩来", "B": "叶挺", "C": "贺龙", "D": "朱德"}}, {"source": "党建基础知识", "index": 242, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "第一次国共合作的政治基础是______。", "answer": "A;B", "explanation": "", "options": {"A": "中国国民党第一次全国代表大会宣言", "B": "新三民主义", "C": "中国共产党的民主革命纲领", "D": "三民主义"}}, {"source": "党建基础知识", "index": 243, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "1923年11月1日中国共产党在上海创办“上海书店”。出版发行______等杂志。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "《中国青年》", "B": "《向导》", "C": "《新青年》", "D": "《前锋》"}}, {"source": "党建基础知识", "index": 244, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国革命、建设和改革的实践证明，要运用马克思主义指导实践，必须实现马克思主义中国化，马克思之所以能够中国化的原因在于______。", "answer": "A;B;C", "explanation": "", "options": {"A": "马克思主义理论的内在要求和外在要求", "B": "马克思主义与中华民族优秀文化具有相容性", "C": "马克思主义为中国革命提供了现实的发展模式", "D": "中国革命、建设和改革的实践需要马克思主义指导"}}, {"source": "党建基础知识", "index": 245, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党96年历史最辉煌之处，镌刻着“革命”两个大字。近一个世纪以来，中国先后发生了几次重大革命，以下是中国共产党领导的革命是______。", "answer": "B;C;D", "explanation": "", "options": {"A": "辛亥革命", "B": "改革开放新革命", "C": "社会主义革命", "D": "新民主主义革命"}}, {"source": "党建基础知识", "index": 246, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国特色社会主义理论体系、道路和制度的相互关系是______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "中国特色社会主义道路是实现途径", "B": "中国特色社会主义理论体系是行动指南", "C": "中国特色社会主义制度是根本保障", "D": "三者统一于中国特色社会主义伟大实践"}}, {"source": "党建基础知识", "index": 247, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "发展中国特色社会主义，其中的中国特色主要是指______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "实践特色", "B": "理论特色", "C": "民族特色", "D": "时代特色"}}, {"source": "党建基础知识", "index": 248, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "被称为中国共产党历史上的两个伟大转折点是______。", "answer": "B;C", "explanation": "", "options": {"A": "八七会议", "B": "遵义会议", "C": "十一届三中全会", "D": "中共三大"}}, {"source": "党建基础知识", "index": 249, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我国社会主义建设的根本任务，是进一步______，并且为此而改革生产关系和上层建筑中不适应生产力发展的方面和环节。", "answer": "A;C;D", "explanation": "", "options": {"A": "解放生产力", "B": "逐步推进改革开放进程", "C": "逐步实现社会主义现代化", "D": "发展生产力"}}, {"source": "党建基础知识", "index": 250, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国特色的社会主义现代化道路，具有鲜明的时代内容，具体是指______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "新型工业化道路", "B": "信息化道路", "C": "城镇化道路", "D": "农业现代化道路"}}, {"source": "党建基础知识", "index": 251, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "方向决定道路，道路决定命运。十九大党章增写坚定道路自信、______，彰显了我们党坚持和发展中国特色社会主义的高度自觉和坚定自信。", "answer": "A;C;D", "explanation": "", "options": {"A": "理论自信", "B": "思想自信", "C": "制度自信", "D": "文化自信"}}, {"source": "党建基础知识", "index": 252, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的思想路线是______。", "answer": "A;B;C", "explanation": "", "options": {"A": "一切从实际出发", "B": "理论联系实际", "C": "实事求是，在实践中检验真理和发展真理", "D": "坚持共产主义远大理想，坚定社会主义信念"}}, {"source": "党建基础知识", "index": 253, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的群众路线是______。", "answer": "A;B;C", "explanation": "", "options": {"A": "一切为了群众", "B": "一切依靠群众", "C": "从群众中来，到群众中去", "D": "少数服从多数"}}, {"source": "党建基础知识", "index": 254, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "社会主义的本质是______。", "answer": "A;B;C", "explanation": "", "options": {"A": "解放生产力，发展生产力", "B": "消灭剥削，消除两极分化", "C": "最终达到共同富裕", "D": "共产主义的初级阶段"}}, {"source": "党建基础知识", "index": 255, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我国的社会主义建设______。", "answer": "A;B", "explanation": "", "options": {"A": "必须从我国的基本国情出发", "B": "走中国特色社会主义道路", "C": "照搬西方国家“三权分立”的政治制度", "D": "照搬西方国家私有化的经济制度"}}, {"source": "党建基础知识", "index": 256, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们各项工作的总的出发点和检验标准是：______。", "answer": "A;B;D", "explanation": "", "options": {"A": "是否有利于发展社会主义社会的生产力", "B": "是否有利于增强社会主义国家的综合国力", "C": "是否有利于强化社会意识形态", "D": "是否有利于提高人民的生活水平"}}, {"source": "党建基础知识", "index": 257, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国特色社会主义管理体系主要包括______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "加快形成党委领导、政府负责、社会协同、公众参与、法治保障的社会管理体制", "B": "加快形成政府主导、覆盖城乡、可持续的基本公共服务体系", "C": "加快形成政社分开、权责明确、依法自治的现代社会组织体制", "D": "加快形成源头治理、动态管理、应急处置相结合的社会管理机制"}}, {"source": "党建基础知识", "index": 258, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在新的历史条件下夺取中国特色社会主义新胜利，必须牢牢把握以下基本要求，并使之成为全党全国各族人民的共同信念：______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "必须坚持人民主体地位", "B": "必须坚持党的领导", "C": "必须坚持解放和发展社会生产力", "D": "必须坚持维护社会公平正义"}}, {"source": "党建基础知识", "index": 259, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持党的领导、人民当家作主、依法治国有机统一是为了______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "保证人民当家作主为根本", "B": "提高党科学执政、民主执政、依法执政水平", "C": "增强党和国家活力、调动人民积极性为目标", "D": "扩大社会主义民主，加快建设社会主义法治国家，发展社会主义政治文明"}}, {"source": "党建基础知识", "index": 260, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党在社会主义初级阶段的基本路线是______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "领导和团结全国各族人民", "B": "以经济建设为中心", "C": "坚持四项基本原则", "D": "坚持改革开放"}}, {"source": "党建基础知识", "index": 261, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党人追求的共产主义最高理想，只有在社会主义社会______的基础上才能实现。", "answer": "C;D", "explanation": "", "options": {"A": "小康社会", "B": "经济发展", "C": "充分发展", "D": "高度发达"}}, {"source": "党建基础知识", "index": 262, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "改革开放以来我们取得一切成绩和进步的根本原因，归结起来就是：______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "开辟了中国特色社会主义道路", "B": "形成了中国特色社会主义理论体系", "C": "确立了中国特色社会主义制度", "D": "发展了中国特色社会主义文化"}}, {"source": "党建基础知识", "index": 263, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "学习习近平新时代中国特色社会主义思想要同学习______结合起来，深刻理解党的科学理论既一脉相承又与时俱进的内在联系。", "answer": "A;B;C;D;E", "explanation": "", "options": {"A": "邓小平理论", "B": "马克思列宁主义", "C": "毛泽东思想", "D": "“三个代表”重要思想", "E": "科学发展观"}}, {"source": "党建基础知识", "index": 264, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "习近平总书记强调，改革开放是我们党和人民大踏步赶上新时代步伐的重要法宝，是坚持和发展中国特色社会主义的必由之路，也是决定______的关键一招。", "answer": "A;C;D", "explanation": "", "options": {"A": "当代中国命运", "B": "全面协调可持续发展", "C": "实现“两个一百年”奋斗目标", "D": "实现中华民族伟大复兴"}}, {"source": "党建基础知识", "index": 265, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "毛泽东思想的活的灵魂的基本方面是______。", "answer": "A;B;C", "explanation": "", "options": {"A": "实事求是", "B": "群众路线", "C": "独立自主、自力更生", "D": "阶级立场"}}, {"source": "党建基础知识", "index": 266, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党坚持对人民解放军和其他人民武装力量的绝对领导，切实保证人民解放军有效履行新时代军队使命任务，充分发挥人民解放军在______中的作用。", "answer": "A;B;D", "explanation": "", "options": {"A": "巩固国防", "B": "保卫祖国", "C": "维护世界和平", "D": "参加社会主义现代化建设"}}, {"source": "党建基础知识", "index": 267, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党维护和发展______的社会主义民主关系，积极培养、选拔少数民族干部，帮助少数民族和民族地区发展经济、文化和社会事业，铸牢中华民族共同意识，实现各民族共同团结奋斗、共同繁荣发展。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "平等", "B": "团结", "C": "互助", "D": "和谐"}}, {"source": "党建基础知识", "index": 268, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "下列选项中，______属于和平共处五项原则的内容。", "answer": "A;B;C", "explanation": "", "options": {"A": "互相尊重主权和领土完整", "B": "互不侵犯", "C": "互不干涉内政", "D": "互惠互利"}}, {"source": "党建基础知识", "index": 269, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "社会主义建设新时期，我们党坚持并丰富了党的______，使中华民族大踏步赶上时代前进潮流，迎来伟大复兴的光明前景。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "基本理论", "B": "基本路线", "C": "基本纲领", "D": "基本经验"}}, {"source": "党建基础知识", "index": 270, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "发展中国特色社会主义是一项长期的艰巨的历史任务，必须准备进行具有许多新的历史特点的伟大斗争。我们一定要毫不动摇坚持、与时俱进发展中国特色社会主义，不断丰富中国特色社会主义的______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "实践特色", "B": "时代特色", "C": "民族特色", "D": "理论特色"}}, {"source": "党建基础知识", "index": 271, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "始终做到“三个代表”是中国共产党的：______。", "answer": "A;B;C", "explanation": "", "options": {"A": "立党之本", "B": "执政之基", "C": "力量之源", "D": "发展之道"}}, {"source": "党建基础知识", "index": 272, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国特色社会主义事业总体布局是全面推进______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "经济建设", "B": "政治建设", "C": "文化建设", "D": "社会建设"}}, {"source": "党建基础知识", "index": 273, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的十八大以来，以习近平同志为核心的党中央，从坚持和发展中国特色社会主义全局出发，提出并形成了______的战略布局。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "全面从严治党", "B": "全面建成小康社会", "C": "全面深化改革", "D": "全面依法治国"}}, {"source": "党建基础知识", "index": 274, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "马克思主义的理论来源有______。", "answer": "A;B;C", "explanation": "", "options": {"A": "黑格尔和费尔巴哈的德国古典哲学", "B": "亚当·斯密和李嘉图的英国古典政治经济学", "C": "圣西门、傅立叶、欧文的空想社会主义学说", "D": "康德、费希特、谢林的德国古典哲学"}}, {"source": "党建基础知识", "index": 275, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国特色社会主义管理体系主要包括______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "加快形成党委领导、政府负责、社会协同、公众参与、法治保障的社会管理体制", "B": "加快形成政府主导、覆盖城乡、可持续的基本公共服务体系", "C": "加快形成政社分开、权责明确、依法自治的现代社会组织体制", "D": "加快形成源头治理、动态管理、应急处置相结合的社会管理机制。"}}, {"source": "党建基础知识", "index": 276, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党面向未来的“两个一百年”是______。", "answer": "A;B", "explanation": "", "options": {"A": "建党100年，全面建成小康社会", "B": "建国100年，建成社会主义现代化国家", "C": "建军100年，成为世界第一强大国家", "D": "改革开放100年，成为世界第一大国"}}, {"source": "党建基础知识", "index": 277, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在新的历史时期，加强党的建设具有特殊重要性。这是因为，党现在面临着______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "执政的考验", "B": "改革开放的考验", "C": "发展社会主义市场经济的考验", "D": "和平演变的考验"}}, {"source": "党建基础知识", "index": 278, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十九大党章在总纲部分党的建设总体要求中，增写了不断增强______能力的内容。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "自我净化", "B": "自我完善", "C": "自我革新", "D": "自我提高"}}, {"source": "党建基础知识", "index": 279, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的各级领导干部必须具备以下的基本条件：______。", "answer": "B;C;D", "explanation": "", "options": {"A": "教育党员和群众自觉抵制不良倾向，坚决同各种违法犯罪行为作斗争", "B": "坚持解放思想，实事求是，与时俱进，开拓创新", "C": "密切联系群众，经常了解群众对党员、党的工作的批评和意见", "D": "坚持和维护党的民主集中制"}}, {"source": "党建基础知识", "index": 280, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的建设必须坚决实现的基本要求有：坚持党的基本路线，______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "坚持解放思想，实事求是，与时俱进，求真务实", "B": "坚持全心全意为人民服务", "C": "坚持民主集中制", "D": "坚持从严管党治党"}}, {"source": "党建基础知识", "index": 281, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "做人要实告诫领导干部要______忠诚老实，做老实人、说老实话、干老实事，襟怀坦白，公道正派。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "对党", "B": "对组织", "C": "对人民", "D": "对同志"}}, {"source": "党建基础知识", "index": 282, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员干部以优良作风______、感染群众，才能使党不断赢得群众，继续执政、长期执政，从而带领群众共同奋斗，实现中国梦。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "联系群众", "B": "宣传群众", "C": "凝聚群众", "D": "教育群众"}}, {"source": "党建基础知识", "index": 283, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三严三实”体现了外在约束和内在约束的辩证统一，“三严”是______。", "answer": "A;C;D", "explanation": "", "options": {"A": "根本点", "B": "落脚点", "C": "出发点", "D": "基础"}}, {"source": "党建基础知识", "index": 284, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党执政面临的四大危险是______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "精神懈怠危险", "B": "能力不足危险", "C": "脱离群众危险", "D": "消极腐败危险"}}, {"source": "党建基础知识", "index": 285, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "领导干部应如何加强党性修养，提高思想理论素质？______", "answer": "A;B;C;D", "explanation": "", "options": {"A": "坚决贯彻整风精神，推动解决问题", "B": "强化理论学习，提高理论思维能力", "C": "拓展世界眼光，培养战略思维能力", "D": "自觉践行党性原则"}}, {"source": "党建基础知识", "index": 286, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "追求健康的生活情趣，自觉远离低级趣味主要应从哪几个方面努力？______", "answer": "B;C;D", "explanation": "", "options": {"A": "正确认识和处理人际关系，尽量避免人际交往", "B": "正确认识和处理人际关系，做到既有人情味又按原则办事", "C": "减少应酬，保持健康向上的生活方式，自觉远离庸俗低级的东西", "D": "对一切腐蚀诱惑保持高度警惕，慎独慎初慎微，做到防微杜渐"}}, {"source": "党建基础知识", "index": 287, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "领导干部善于运用敢于担责、直面问题的工作方法主要包括______。", "answer": "A;B;C", "explanation": "", "options": {"A": "要敢于担当", "B": "要有问题意识", "C": "要勇于开创", "D": "要善于谋划"}}, {"source": "党建基础知识", "index": 288, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "领导干部怎样增强辩证思维、战略思维能力______。", "answer": "A;B", "explanation": "", "options": {"A": "坚持和运用辩证唯物主义的世界观和方法论", "B": "树立问题意识，增强解决问题的能力", "C": "自觉践行党性原则", "D": "强化理论学习"}}, {"source": "党建基础知识", "index": 289, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "《中共中央关于在全党深入开展党的群众路线教育实践活动的意见》指出，为促进党的群众路线教育实践活动深入开展，要强化舆论监督，通过______等方式，发挥监督警示作用。", "answer": "A;B;D", "explanation": "", "options": {"A": "以案说法", "B": "典型曝光", "C": "正面教育", "D": "事件评述"}}, {"source": "党建基础知识", "index": 290, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "全面提高党的建设科学化水平，全党要增强紧迫感和责任感，增强______能力，确保党始终成为中国特色社会主义事业的坚强领导核心。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "自我提高", "B": "自我完善", "C": "自我净化", "D": "自我革新"}}, {"source": "党建基础知识", "index": 291, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党坚持______的方针，建立健全惩治和预防腐败体系，坚持不懈地反对腐败，加强党风建设和廉政建设。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "标本兼治", "B": "综合治理", "C": "惩防并举", "D": "注重预防"}}, {"source": "党建基础知识", "index": 292, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党在任何时候都把群众利益放在第一位，同群众同甘共苦，保持最密切的联系，坚持______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "不允许任何党员脱离群众，凌驾于群众之上", "B": "权为民所用", "C": "情为民所系", "D": "利为民所谋"}}, {"source": "党建基础知识", "index": 293, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员享有下列权利：______。", "answer": "B;C", "explanation": "", "options": {"A": "修改党的章程", "B": "对党的工作提出建议和倡议", "C": "参加党的有关会议，阅读党的有关文件，接受党的教育和培训", "D": "对其他党员进行教育、管理、监督和服务"}}, {"source": "党建基础知识", "index": 294, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党党员必须履行的第一条义务是______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "认真学习马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想", "B": "学习党的路线、方针、政策及决议", "C": "学习党的基本知识，学习科学、文化、法律和业务知识", "D": "努力提高为人民服务的本领"}}, {"source": "党建基础知识", "index": 295, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的各级纪律检查委员会的主要任务是：______。", "answer": "A;C;D", "explanation": "", "options": {"A": "维护党的章程和其他党内法规", "B": "讨论并决定党的重大问题，修改党的章程", "C": "检查党的路线、方针、政策和决议的执行情况", "D": "协助党的委员会加强党风建设和组织协调反腐败工作"}}, {"source": "党建基础知识", "index": 296, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员有权参加什么样的会议?______", "answer": "A;B;C;D", "explanation": "", "options": {"A": "党小组会", "B": "支部大会", "C": "党员大会", "D": "与其担任的党内职务和代表资格相应的会议"}}, {"source": "党建基础知识", "index": 297, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员在讨论党的政策和理论问题的过程中，应当自觉同党中央保持高度一致，不得公开发表与______相违背的观点和意见。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "党的基本理论", "B": "党的基本路线", "C": "党的基本纲领", "D": "党的基本经验"}}, {"source": "党建基础知识", "index": 298, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "下列选项中，属于党员权利的有______。", "answer": "C;D", "explanation": "", "options": {"A": "弘扬中华民族传统美德", "B": "勇于揭露和纠正违反党的原则的言行", "C": "参加党的有关会议，阅读党的有关文件，接受党的教育和培训", "D": "行使表决权、选举权，有被选举权"}}, {"source": "党建基础知识", "index": 299, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "下列选项中，属于党员义务的有______。", "answer": "A;B;D", "explanation": "", "options": {"A": "密切联系群众", "B": "坚持党和人民的利益高于一切，个人利益服从党和人民的利益", "C": "对党的工作提出建议和倡议", "D": "维护党的团结和统一"}}, {"source": "党建基础知识", "index": 300, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员在留党察看期间没有______。", "answer": "A;D", "explanation": "", "options": {"A": "表决权", "B": "接受党的教育和培训的权利", "C": "对党的工作提出建议和倡议的权利", "D": "选举权和被选举权"}}, {"source": "党建基础知识", "index": 301, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "下列选项中属于党组的任务的有______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "加强对本单位党的建设和领导，履行全面从严治党责任", "B": "讨论和决定本单位的重大问题", "C": "做好干部管理工作", "D": "讨论和决定基层党组织设置调整和发展党员、处分党员等重要事项"}}, {"source": "党建基础知识", "index": 302, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员在进行______时，要按照组织原则，符合有关程序，不得随意扩散、传播，不得夸大和歪曲事实，更不得捏造事实、诬告陷害。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "批评", "B": "揭发", "C": "检举", "D": "提出处分或者罢免、撤换要求"}}, {"source": "党建基础知识", "index": 303, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员在______方面遇到重要问题需要党组织帮助解决的，有权向本人所在党组织、上级党组织直至中央提出请求。", "answer": "A;B;D", "explanation": "", "options": {"A": "政治", "B": "工作", "C": "生活", "D": "学习"}}, {"source": "党建基础知识", "index": 304, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "关于发展党员的叙述正确的是：______。", "answer": "B;C;E", "explanation": "", "options": {"A": "申请入党的人，要填写入党志愿书，要有一名正式党员作介绍人", "B": "上级党组织在批准申请人入党以前，要派人同他谈话，作进一步的了解，并帮助他提高对党的认识", "C": "党的支部委员会对申请入党的人，要注意征求党内外有关群众的意见，进行严格的审查，认为合格后再提交支部大会讨论", "D": "申请入党的人，经过支部大会通过和上级党组织批准后，就成为正式党员了", "E": "在特殊情况下，党的中央和省、自治区、直辖市委员会可以直接接收党员"}}, {"source": "党建基础知识", "index": 305, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "成为中国共产党党员的基本条件是：______。", "answer": "A;B;D", "explanation": "", "options": {"A": "中国工人阶级的有共产主义觉悟的先锋战士", "B": "必须全心全意为人民服务，不惜牺牲个人的一切，为实现共产主义奋斗终身", "C": "必须经过党的支部大会讨论通过", "D": "永远是劳动人民的普通一员"}}, {"source": "党建基础知识", "index": 306, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "从申请入党到成为一名共产党员必须经过的程序有：______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "被确定为入党积极分子", "B": "被确定为发展对象", "C": "进行政治审查", "D": "预备党员的转正"}}, {"source": "党建基础知识", "index": 307, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "关于预备党员转正的说法正确的有：______。", "answer": "B;C;D", "explanation": "", "options": {"A": "只要预备党员的预备期满一年就可以转为正式党员", "B": "预备党员在预备期间认真履行党员义务，具备党员条件的，应当按期转为正式党员", "C": "预备党员转正必须经过支部大会讨论通过和上级党组织批准", "D": "预备党员转正必须由本人提出转正申请"}}, {"source": "党建基础知识", "index": 308, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党党徽为______组成的图案。", "answer": "B;D", "explanation": "", "options": {"A": "五角星", "B": "镰刀", "C": "稻穗", "D": "锤头"}}, {"source": "党建基础知识", "index": 309, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "尽可能的利用不同的______大力宣传学生党支部的作用，大学生党支部的影响。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "宣传工具", "B": "宣传力度", "C": "宣传方式", "D": "宣传手段"}}, {"source": "党建基础知识", "index": 310, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在党的历史上，最具有代表性的党章主要有______。", "answer": "A;B;D", "explanation": "", "options": {"A": "《中国共产党章程》", "B": "七大党章", "C": "十四大党章", "D": "《中国共产党章程（修正案）》"}}, {"source": "党建基础知识", "index": 311, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "对要求入党的积极分子进行教育和培养，做好经常性的发展党员工作，重视在______中发展党员。", "answer": "A;B;D", "explanation": "", "options": {"A": "生产第一线", "B": "工作第一线", "C": "教育第一线", "D": "青年"}}, {"source": "党建基础知识", "index": 312, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "政治审查的主要内容是______。", "answer": "A;B;D", "explanation": "", "options": {"A": "对党的路线、方针、政治的态度", "B": "本人的政治历史和在重大政治斗争中的表现", "C": "父母的政治面貌和在重大政治斗争中的表现", "D": "直系亲属和与本人关系密切的主要社会关系的政治表现"}}, {"source": "党建基础知识", "index": 313, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "下面是入党介绍人的主要任务的有______。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "向被介绍人解释党的纲领、章程，说明党员的条件、义务的权利", "B": "认真了解被介绍人的入党动机、政治觉悟、思想品质、本职工作表现、经历等情况，如实向党组织汇报", "C": "指导被介绍人填写《入党申请书》，并认真填写自己的意见。向支部大全负责地介绍被介绍人的情况", "D": "被介绍人批准为预备党员以后，继续对他进行教育帮助"}}, {"source": "党建基础知识", "index": 314, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "根据《党章》规定，共青团中央委员会受党中央委员会领导。共青团的地方各级组织受______领导。", "answer": "A;D", "explanation": "", "options": {"A": "同级党的委员会", "B": "共青团上级组织", "C": "共青团中央委员会", "D": "共青团上级组织的双重"}}, {"source": "党建基础知识", "index": 315, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "下列说法中，符合党章规定的有______。", "answer": "A;C;D", "explanation": "", "options": {"A": "党的下级组织必须坚决执行上级组织的决定", "B": "下级组织如果认为上级组织的决定不符合本地区、本部门的实际情况，可以拒不执行", "C": "下级组织如果认为上级组织的决定不符合本地区、本部门的实际情况，可以请求改变", "D": "如果上级组织坚持原决定，下级组织必须执行，并不得公开发表不同意见，但有权向再上一级组织报告"}}, {"source": "党建基础知识", "index": 316, "type": "单选题", "score": 0, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党第一次全国代表大会于______在上海举行。", "answer": "B", "explanation": "", "options": {"A": "1921年7月1日", "B": "1921年7月23日", "C": "1921年7月31日", "D": "1921年8月1日"}}, {"source": "党建基础知识", "index": 317, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的______上诞生了我们党历史上的第一部党章。", "answer": "B", "explanation": "", "options": {"A": "中共一大", "B": "中共二大", "C": "中共三大", "D": "中共四大"}}, {"source": "党建基础知识", "index": 318, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "最先在中国提出“中国共产党”这个名称的是______。", "answer": "C", "explanation": "", "options": {"A": "李大钊", "B": "陈独秀", "C": "蔡和森", "D": "胡适"}}, {"source": "党建基础知识", "index": 319, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党在过渡时期的总路线提出，是要在一个相当长的时期内，逐步实现国家的______。", "answer": "B", "explanation": "", "options": {"A": "社会主义农业化", "B": "社会主义工业化", "C": "社会主义城市化", "D": "社会主义现代化"}}, {"source": "党建基础知识", "index": 320, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国人民抗日战争胜利纪念日是______。", "answer": "D", "explanation": "", "options": {"A": "2020年1月28日", "B": "2020年7月7日", "C": "2020年9月2日", "D": "2020年9月3日"}}, {"source": "党建基础知识", "index": 321, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "大革命失败后，中国共产党人找到的一条正确革命道路是______。", "answer": "A", "explanation": "", "options": {"A": "农村包围城市，武装夺取政权", "B": "全面武装暴动，夺取中心城市", "C": "开展国共合作，打倒军阀统治", "D": "建立最广泛的抗日民族统一战线"}}, {"source": "党建基础知识", "index": 322, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "1931年11月7日，第一次全国苏维埃代表大会在______召开。", "answer": "B", "explanation": "", "options": {"A": "延安", "B": "瑞金", "C": "井冈山", "D": "遵义"}}, {"source": "党建基础知识", "index": 323, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "第一部《中华人民共和国宪法》制定于______。", "answer": "C", "explanation": "", "options": {"A": "1949年", "B": "1952年", "C": "1954年", "D": "1958年"}}, {"source": "党建基础知识", "index": 324, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "抗日民族统一战线初步建立的标志是______。", "answer": "B", "explanation": "", "options": {"A": "中共发表《八一宣言》", "B": "西安事变和平解决", "C": "日本制造卢沟桥事变", "D": "国民党公布《国共合作宣言》和蒋介石发表谈话"}}, {"source": "党建基础知识", "index": 325, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "美国著名记者史沫特莱就西安事变结束时的局势发表评论说：“西安事变可能已经以一种地方性的失败告终了，却仍然是一次全国性的胜利。一个统一的中国，虽然缓慢而且伴有剧痛，终于在渐渐诞生。”她所说的“统一”指的是______。", "answer": "C", "explanation": "", "options": {"A": "国民政府实现了形式上的全国统一", "B": "蒋介石获释并重新执掌军政大权", "C": "国共两党停止对峙走向合作", "D": "抗日民族统一战线正式建立"}}, {"source": "党建基础知识", "index": 326, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "以国共两党合作为基础的抗日民族统一战线正式形成的标志是______。", "answer": "C", "explanation": "", "options": {"A": "卢沟桥事变的爆发", "B": "西安事变的和平解决", "C": "国共合作宣言和蒋介石谈话的发表", "D": "中共发表《八一宣言》"}}, {"source": "党建基础知识", "index": 327, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "西安事变______。①是一次具有爱国意义的兵变②民族矛盾激化的结果③检验了中国社会各阶级的抗日态度④促成抗日民族统一战线初步形成", "answer": "A", "explanation": "", "options": {"A": "①②③④", "B": "①②④", "C": "②③④", "D": "①③④"}}, {"source": "党建基础知识", "index": 328, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我国由新民主主义社会过渡到社会主义社会的标志是______。", "answer": "B", "explanation": "", "options": {"A": "国民经济的恢复", "B": "社会主义改造的完成", "C": "过渡时期总路线的提出", "D": "中华人民共和国的成立"}}, {"source": "党建基础知识", "index": 329, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "抗日战争胜利后，中国共产党代表全国广大人民的根本利益，力图通过和平的途径建设一个独立、民主、富强的______。", "answer": "A", "explanation": "", "options": {"A": "新民主主义中国", "B": "社会主义中国", "C": "共产主义中国", "D": "资本主义中国"}}, {"source": "党建基础知识", "index": 330, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "解放战争时期，中国共产党领导的第二条战线是指______。", "answer": "B", "explanation": "", "options": {"A": "解放区的土地改革运动", "B": "国民党统治区以学生运动为先导的人民民主运动", "C": "各民主党派和无党派民主人士反对国民党独裁统治的斗争", "D": "中国人民解放军的战略进攻"}}, {"source": "党建基础知识", "index": 331, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "1923年6月，中国共产党第三次全国代表大会在______。", "answer": "C", "explanation": "", "options": {"A": "北京召开", "B": "上海召开", "C": "广州召开", "D": "南京召开"}}, {"source": "党建基础知识", "index": 332, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "1927年8月7日，中国共产党历史上著名的八七会议召开于______。", "answer": "B", "explanation": "", "options": {"A": "上海", "B": "汉口", "C": "北京", "D": "绍兴"}}, {"source": "党建基础知识", "index": 333, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中共一大选举产生了中央领导机构——中央局，书记是______。", "answer": "C", "explanation": "", "options": {"A": "李大钊", "B": "毛泽东", "C": "陈独秀", "D": "瞿秋白"}}, {"source": "党建基础知识", "index": 334, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "共产党的党性是______的最高表现。", "answer": "A", "explanation": "", "options": {"A": "工人阶级的阶级性", "B": "先进分子的先进性", "C": "革命分子的革命性", "D": "中华民族的先进性"}}, {"source": "党建基础知识", "index": 335, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "建设中国特色社会主义的总依据是______性特征。", "answer": "A", "explanation": "", "options": {"A": "社会主义初级阶段", "B": "新世纪新阶段阶段性特征", "C": "新世纪时代特征", "D": "新阶段阶段"}}, {"source": "党建基础知识", "index": 336, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国特色社会主义的本质属性是______。", "answer": "B", "explanation": "", "options": {"A": "公平正义", "B": "社会和谐", "C": "改革开放", "D": "和平发展"}}, {"source": "党建基础知识", "index": 337, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国特色社会主义的必然选择是______。", "answer": "D", "explanation": "", "options": {"A": "公平正义", "B": "改革开放", "C": "社会和谐", "D": "和平发展"}}, {"source": "党建基础知识", "index": 338, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中共十八届三中全会审议通过了《中共中央关于______若干重大问题的决定》。", "answer": "A", "explanation": "", "options": {"A": "全面深化改革", "B": "全面依法治国", "C": "全面从严治党", "D": "全面建成小康社会"}}, {"source": "党建基础知识", "index": 339, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "建设社会主义文化强国的关键是______。", "answer": "D", "explanation": "", "options": {"A": "建设社会主义核心价值体系", "B": "满足人民精神文化需求", "C": "发展文化产业", "D": "增强全民族文化创造活力"}}, {"source": "党建基础知识", "index": 340, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "______是党的根本宗旨。", "answer": "C", "explanation": "", "options": {"A": "以人为本", "B": "不断解放和发展社会生产力", "C": "全心全意为人民服务"}}, {"source": "党建基础知识", "index": 341, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们所要建设的社会主义和谐社会，应该是民主法治、公平正义、诚信友爱、充满活力、安定有序、______和谐相处的社会。", "answer": "C", "explanation": "", "options": {"A": "人与环境", "B": "人与资源", "C": "人与自然", "D": "人与人"}}, {"source": "党建基础知识", "index": 342, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我国社会主义建设发展战略的出发点和归宿点是______。", "answer": "C", "explanation": "", "options": {"A": "发展生产力", "B": "提高综合国力", "C": "提高人民生活水平", "D": "提高人民经济收入"}}, {"source": "党建基础知识", "index": 343, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我国的根本国家制度即国体是______。", "answer": "B", "explanation": "", "options": {"A": "人民代表大会制度", "B": "人民民主专政", "C": "多党合作与政治协商制度", "D": "民主集中制"}}, {"source": "党建基础知识", "index": 344, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "解决社会基本矛盾的途径和方法是______。", "answer": "B", "explanation": "", "options": {"A": "人民民主专政", "B": "发展社会生产力", "C": "进行社会主义改造", "D": "社会主义制度本身"}}, {"source": "党建基础知识", "index": 345, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党领导人民在建设社会主义物质文明和______的同时，努力建设社会主义精神文明。", "answer": "A", "explanation": "", "options": {"A": "政治文明", "B": "法治文明", "C": "现代文明", "D": "生态文明"}}, {"source": "党建基础知识", "index": 346, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "以下哪部党章是我们党历史上唯一一次不是由党的代表大会通过的党章。______", "answer": "D", "explanation": "", "options": {"A": "《中国共产党纲领》", "B": "《中国共产党第一次修正章程》", "C": "《中国共产党第二次修正章程决案》", "D": "《中国共产党第三次修正章程决案》"}}, {"source": "党建基础知识", "index": 347, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党是中国工人阶级的______，同时是中国人民和中华民族的______，是中国特色社会主义事业的______。", "answer": "B", "explanation": "", "options": {"A": "先锋队，先锋队，先锋队", "B": "先锋队，先锋队，领导核心", "C": "先锋队，领导核心，建设大军", "D": "领导核心，顶梁柱，建设大军"}}, {"source": "党建基础知识", "index": 348, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党和各民主党派共同协商、管理国家事务的合作方式主要包括______等几种形式。", "answer": "A", "explanation": "", "options": {"A": "中国人民政治协商会议、中国共产党召集的协商座谈会、共同参加国家政权", "B": "全国人民代表大会、中国人民政治协商会议、共同参加国家政权", "C": "中国人民政治协商会议、全国人民代表大会、中国共产党召集的协商座谈会", "D": "全国人民代表大会、共同参加国家政权、中国共产党召集的协商座谈会"}}, {"source": "党建基础知识", "index": 349, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党第十八届中央委员会第四次全体会议全会提出，全面推进______，总目标是建设中国特色社会主义法治体系，建设社会主义法治国家。", "answer": "A", "explanation": "", "options": {"A": "依法治国", "B": "依宪治国", "C": "民主法治", "D": "法制改革"}}, {"source": "党建基础知识", "index": 350, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "______是一个民族进步的灵魂，是一个国家兴旺发达的不竭动力，也是一个政党永葆生机的源泉。", "answer": "A", "explanation": "", "options": {"A": "创新", "B": "进取", "C": "团结", "D": "开放"}}, {"source": "党建基础知识", "index": 351, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "邓小平是我国改革开放和社会主义现代化建设的总设计师，下列属于邓小平理论创新内容的是______。①“一国两制”的伟大构想②民族区域自治制度③社会主义市场经济体制④家庭联产承包责任制⑤对农业的社会主义改造", "answer": "C", "explanation": "", "options": {"A": "①②③", "B": "②③④", "C": "①③④", "D": "①③⑤"}}, {"source": "党建基础知识", "index": 352, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "1946年8月，毛泽东在同美国记者安娜·路易斯·斯特朗的谈话中提出了______。", "answer": "B", "explanation": "", "options": {"A": "“将革命进行到底”", "B": "“帝国主义和一切反动派都是纸老虎”", "C": "“星星之火，可以燎原”", "D": "“停止内战，一致对外”"}}, {"source": "党建基础知识", "index": 353, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国改革的第一个突破口是______。", "answer": "A", "explanation": "", "options": {"A": "农村改革", "B": "城市改革", "C": "国有企业改革", "D": "民营企业改革"}}, {"source": "党建基础知识", "index": 354, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "社会主义在中国确立的主要标志是______。", "answer": "C", "explanation": "", "options": {"A": "中华人民共和国的成立", "B": "第一个五年计划的完成", "C": "三大改造的完成", "D": "东北工业基地的形成"}}, {"source": "党建基础知识", "index": 355, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "决定中国命运的关键抉择是______。", "answer": "A", "explanation": "", "options": {"A": "改革开放战略", "B": "科教兴国战略", "C": "可持续发展战略", "D": "强军卫国战略"}}, {"source": "党建基础知识", "index": 356, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的十六届六中全会《决定》指出：“______是中国特色社会主义的本质属性。”这是我们党总结我国社会主义建设长期历史经验得出的基本结论，是我们党对中国特色社会主义本质的认识。", "answer": "C", "explanation": "", "options": {"A": "发展生产力", "B": "科学发展", "C": "社会和谐", "D": "公平正义"}}, {"source": "党建基础知识", "index": 357, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党是马克思列宁主义和中国______相结合的产物。", "answer": "A", "explanation": "", "options": {"A": "工人运动", "B": "农民运动", "C": "知识分子运动", "D": "无产阶级革命"}}, {"source": "党建基础知识", "index": 358, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在中国最早宣传马克思主义，被称作颂扬俄国十月革命的第一人是______。", "answer": "B", "explanation": "", "options": {"A": "陈独秀", "B": "李大钊", "C": "毛泽东", "D": "蔡和森"}}, {"source": "党建基础知识", "index": 359, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "比较系统地初步总结了“大跃进”以来经济建设工作的基本经验教训，开展了批评和自我批评的是______。", "answer": "A", "explanation": "", "options": {"A": "七千人大会", "B": "党的八届九中全会", "C": "第三届全国人民代表大会", "D": "庐山会议"}}, {"source": "党建基础知识", "index": 360, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "邓小平是我国改革开放的总设计师，他提出四项基本原则是在______。", "answer": "D", "explanation": "", "options": {"A": "1976年", "B": "1977年", "C": "1978年", "D": "1979年"}}, {"source": "党建基础知识", "index": 361, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的十九大的主题是：不忘初心，牢记使命，高举中国特色社会主义伟大旗帜，决胜全面建成小康社会，夺取新时代中国特色社会主义伟大胜利，为实现______不懈奋斗。", "answer": "A", "explanation": "", "options": {"A": "中华民族伟大复兴的中国梦", "B": "共产主义", "C": "世界和平", "D": "中华民族繁荣富强"}}, {"source": "党建基础知识", "index": 362, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三个代表”重要思想的本质是______。", "answer": "A", "explanation": "", "options": {"A": "立党为公、执政为民", "B": "坚持与时俱进", "C": "保持党的先进性", "D": "坚持党的纯洁性"}}, {"source": "党建基础知识", "index": 363, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我党的各项工作都要把有利于______作为总的出发点和检验标准。", "answer": "D", "explanation": "", "options": {"A": "发展社会主义社会的生产力", "B": "增强社会主义国家的综合国力", "C": "提高人民的生活水平", "D": "上述都是"}}, {"source": "党建基础知识", "index": 364, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "发展中国特色社会主义文化，建设社会主义精神文明，最重要的是弘扬和培育民族精神，提高全民族的______。", "answer": "B", "explanation": "", "options": {"A": "科学文化水平", "B": "思想道德素质", "C": "知识创新能力", "D": "爱国主义精神"}}, {"source": "党建基础知识", "index": 365, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党必须按照______的原则，在同级各种组织中发挥领导核心作用。", "answer": "B", "explanation": "", "options": {"A": "民主集中制", "B": "总揽全局、协调各方", "C": "四项基本原则", "D": "少数服从多数"}}, {"source": "党建基础知识", "index": 366, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "加强和改进党的自身建设，要着重从______上建设党。", "answer": "C", "explanation": "", "options": {"A": "理论", "B": "政治", "C": "思想", "D": "实践"}}, {"source": "党建基础知识", "index": 367, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "______是马克思主义政党的生命所系、力量所在，要靠千千万万高素质党员来体现。", "answer": "B", "explanation": "", "options": {"A": "三个代表", "B": "先进性", "C": "实事求是", "D": "纯洁性"}}, {"source": "党建基础知识", "index": 368, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "______是马克思主义政党自身建设的根本任务。", "answer": "C", "explanation": "", "options": {"A": "党的思想建设", "B": "党的组织建设", "C": "党的先进性建设", "D": "党的作风建设"}}, {"source": "党建基础知识", "index": 369, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚决反对和防止腐败是全党一项重大的政治任务。不坚决惩治腐败，党同人民群众的血肉联系就会受到严重损害，就有丧失______的危险，就有可能走向自我毁灭。", "answer": "A", "explanation": "", "options": {"A": "党的领导地位", "B": "党的领导能力", "C": "党的执政基础", "D": "党的执政地位"}}, {"source": "党建基础知识", "index": 370, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "推进“两学一做”学习教育常态化制度化，坚持抓住“关键少数”与_____相结合，突出党内政治生活的政治教育功能，把“两学一做”学习教育纳入“三会一课”等组织生活制度，长期坚持下去，形成常态。", "answer": "B", "explanation": "", "options": {"A": "抓牢基层党组织书记", "B": "抓实基层支部", "C": "抓好基层党组织", "D": "抓好广大普通党员"}}, {"source": "党建基础知识", "index": 371, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员的先进性，党员与一般群众的根本区别，就在于党员具有高度的______。", "answer": "B", "explanation": "", "options": {"A": "组织纪律性", "B": "共产主义觉悟", "C": "历史使命感与责任感", "D": "全心全意为人民服务的品质"}}, {"source": "党建基础知识", "index": 372, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "习近平总书记指出，经济建设是党的中心工作，______工作是党的一项极端重要的工作。", "answer": "B", "explanation": "", "options": {"A": "拒腐防变", "B": "意识形态", "C": "党的建设", "D": "社会建设"}}, {"source": "党建基础知识", "index": 373, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "习近平指出，从严治党必须从______严起，提高党内政治生活的政治性、原则性、战斗性。", "answer": "A", "explanation": "", "options": {"A": "党内政治生活", "B": "党内组织生活", "C": "党内民主生活", "D": "党内组织建设"}}, {"source": "党建基础知识", "index": 374, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的十八大以来，习近平总书记鲜明提出党在新形势下的强军目标，就是建设一支听党指挥、能打胜仗、______的人民军队。", "answer": "A", "explanation": "", "options": {"A": "作风优良", "B": "业务精干", "C": "装备精良", "D": "技术先进"}}, {"source": "党建基础知识", "index": 375, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员必须坚持党和人民利益高于一切，吃苦在前，享受在后，______，多做贡献。", "answer": "A", "explanation": "", "options": {"A": "克己奉公", "B": "廉洁自律", "C": "艰苦奋斗", "D": "艰苦创业"}}, {"source": "党建基础知识", "index": 376, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在党组织讨论决定对党员的党纪处分或者作出鉴定时，本人有权参加和进行______。", "answer": "C", "explanation": "", "options": {"A": "决定", "B": "讨论", "C": "申辩", "D": "辩护"}}, {"source": "党建基础知识", "index": 377, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在党组织讨论决定对党员的党纪处分时，本人有权申辨，其他党员可以作证和辩护，但申辩、作证和辩护必须坚持______。", "answer": "C", "explanation": "", "options": {"A": "人人平等", "B": "权利与义务相统一", "C": "实事求是", "D": "严肃认真"}}, {"source": "党建基础知识", "index": 378, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党章规定中国共产党员享有______项权利。", "answer": "C", "explanation": "", "options": {"A": "六项", "B": "七项", "C": "八项", "D": "九项"}}, {"source": "党建基础知识", "index": 379, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党章规定中国共产党员享有______项义务。", "answer": "C", "explanation": "", "options": {"A": "六项", "B": "七项", "C": "八项", "D": "九项"}}, {"source": "党建基础知识", "index": 380, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "下列选项属于党员权利的是______。", "answer": "B", "explanation": "", "options": {"A": "对党的工作提出批评和指正", "B": "行使表决权、选举权", "C": "在党的会议上因为意见不合批评其他党员", "D": "在工作单位优先升职"}}, {"source": "党建基础知识", "index": 381, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员的权利是______赋予的，是健全党内政治生活的基本条件，是贯彻执行党的路线、方针、政策，维护党的团结和统一的有力保证。", "answer": "C", "explanation": "", "options": {"A": "上级党组织", "B": "直接领导人", "C": "党章", "D": "党中央"}}, {"source": "党建基础知识", "index": 382, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "参加党的有关会议，阅读党的有关文件，接受党的教育和培训属于党员的______。", "answer": "A", "explanation": "", "options": {"A": "权利", "B": "权力", "C": "义务", "D": "责任"}}, {"source": "党建基础知识", "index": 383, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党章规定，党员有权向党的上级组织直至中央提出请求、申诉和______，并要求有关组织给以负责的答复。", "answer": "D", "explanation": "", "options": {"A": "反对", "B": "控诉", "C": "退党", "D": "控告"}}, {"source": "党建基础知识", "index": 384, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员的义务是衡量一个党员______的具体标准。", "answer": "B", "explanation": "", "options": {"A": "优秀不优秀", "B": "合格不合格", "C": "忠诚不忠诚", "D": "爱党不爱党"}}, {"source": "党建基础知识", "index": 385, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员要切实开展______，勇于揭露和纠正工作中的缺点、错误，坚决同消极腐败现象作斗争。", "answer": "D", "explanation": "", "options": {"A": "自我反省", "B": "民主生活会", "C": "自我教育", "D": "批评与自我批评"}}, {"source": "党建基础知识", "index": 386, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员必须自觉遵守党的纪律，模范遵守______，严格保守党和国家的秘密，执行党的决定，服从组织分配，积极完成党的任务。", "answer": "B", "explanation": "", "options": {"A": "国家的法律", "B": "国家法律法规", "C": "法律法规", "D": "党的路线方针政策"}}, {"source": "党建基础知识", "index": 387, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "入党誓词如下：我志愿加入中国共产党，拥护党的纲领，遵守党的章程，履行党员义务，______，严守党的纪律，保守党的秘密，对党忠诚，积极工作，为共产主义奋斗终身，随时准备为党和人民牺牲一切，永不叛党。", "answer": "A", "explanation": "", "options": {"A": "执行党的决定", "B": "执行党的路线", "C": "执行党的政策", "D": "执行党的任务"}}, {"source": "党建基础知识", "index": 388, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的各级委员会要坚决支持共青团根据广大青年的特点和需要，生动活泼地、富于创造性地进行工作，充分发挥团的______和联系广大青年的桥梁作用。", "answer": "A", "explanation": "", "options": {"A": "突击队作用", "B": "生力军作用", "C": "先锋队作用", "D": "模范作用"}}, {"source": "党建基础知识", "index": 389, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党员是中国工人阶级的有______的先锋战士。", "answer": "A", "explanation": "", "options": {"A": "共产主义觉悟", "B": "共产主义理想", "C": "社会主义理想", "D": "社会主义信念"}}, {"source": "党建基础知识", "index": 390, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员的______同正式党员一样。", "answer": "C", "explanation": "", "options": {"A": "权利", "B": "权利和义务", "C": "义务", "D": "被选举权"}}, {"source": "党建基础知识", "index": 391, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "预备党员必须面向______进行入党宣誓。", "answer": "B", "explanation": "", "options": {"A": "党支部所有成员", "B": "党旗", "C": "党徽", "D": "支部书记"}}, {"source": "党建基础知识", "index": 392, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "发展党员，必须经过党的支部，坚持______的原则。", "answer": "B", "explanation": "", "options": {"A": "集中吸收", "B": "个别吸收", "C": "广泛吸收", "D": "统一吸收"}}, {"source": "党建基础知识", "index": 393, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "下列说法正确的是______。", "answer": "B", "explanation": "", "options": {"A": "发展对象和入党积极分子没有区别", "B": "发展对象填写《入党志愿书》，须经上级党组织同意", "C": "除名和开除性质是一样的", "D": "入党积极分子由党委或党支部负责人指定"}}, {"source": "党建基础知识", "index": 394, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党组的成员______决定。", "answer": "A", "explanation": "", "options": {"A": "由批准成立党组的党组织", "B": "由党的代表大会选举", "C": "由党的全体委员会", "D": "由党组负责人"}}, {"source": "党建基础知识", "index": 395, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党是全国代表大会每隔几年举行一次______。", "answer": "B", "explanation": "", "options": {"A": "3年", "B": "5年", "C": "4年", "D": "10年"}}, {"source": "党建基础知识", "index": 396, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "第一次国共合作的政治基础是孙中山的三民主义。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 397, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十九大党章将“把我国建设成为富强民主文明和谐的社会主义现代化国家”修改为“把我国建设成为富强民主文明和谐美丽的社会主义现代化强国”。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 398, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "习近平同志任中央委员会总书记后公开发表的第一篇署名文章是《认真学习党章 严格遵守党章》。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 399, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的历次代表大会都对党章作出了修改。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 400, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的十九大报告指出，现阶段我国社会的主要矛盾是人民群众日益增长的物质文化需要与发展不充分的社会生产之间的矛盾。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 401, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国革命必须分两步走，其发展趋势必然是社会主义。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 402, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "建国初期的中国社会性质是社会主义。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 403, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在过渡时期中，我们党创造性地开辟一条适合中国特色的社会主义改造道路。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 404, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "五四运动的发展及其胜利，主要是爱国青年学生在运动中起了决定作用。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 405, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "1921年中国共产党建党之初仅有50多名党员。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 406, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十二大通过的新党章规定：预备党员必须面向党旗进行入党宣誓。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 407, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在党的二大讨论通过的《中国共产党章程》中，宣布我党定名为“中国共产党”。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 408, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们所提倡的以人为本，主张人是发展的根本目的；人是发展的根本动力；发展的成果惠及全体人民。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 409, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "1987年党的十三大系统地阐述了社会主义初级阶段理论。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 410, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党在现阶段的奋斗目标试全面建设小康社会，加快推进社会主义现代化。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 411, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "夺取政权需要党的领导，社会主义现代化建设事业同样需要党的领导，党的领导是中国特色社会主义事业胜利的根本保证。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 412, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中华人民共和国建立后，实行的是中国共产党领导的多党合作制。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 413, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的思想路线是一切从实际出发，理论联系实际，实事求是，在实践中检验真理和发展真理。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 414, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "完善基本经济制度，要毫不动摇地巩固和发展公有制经济，毫不动摇地鼓励、支持、引导非公有制经济发展。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 415, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在正确处理改革的阶段性目标和总体目标的关系中，必须按照从实际出发，全面部署、重点突破、分步实施、协调推进的要求进行。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 416, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "社会主义民主政治的本质和核心是人民当家作主。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 417, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "解放思想是推动科学发展的先导，改革创新是实现科学发展的必由之路。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 418, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "保持经济平稳较快发展，防止大的起落是促进科学发展的首要目标。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 419, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "先进性是马克思主义政党的生命所系、力量所在，要靠千千万万高素质党员来体现。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 420, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国特色社会主义理论体系，是全国各族人民团结奋斗的共同思想基础。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 421, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "邓小平理论虽然是一个比较完备的科学体系，仍然需要不断丰富、发展和完善。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 422, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "马克思主义的生命力，就是在于它在实践中能够不断创新。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 423, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "和平与发展是当今时代的主题，每一个国家都在为发展而奋斗。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 424, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持发展成果由人民共享，就要把改革发展取得的各方面成果，体现在不断提高人民的生活质量和健康水平上，不断提高人民的思想道德素质和科学文化素质上，体现在充分保障人民享有的经济、政治、文化、社会等各方面权益上。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 425, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持中国特色社会主义政治发展道路，深化政治体制改革，必须坚持党的领导、人民当家作主、依法治国有机统一。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 426, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "改革开放只有进行时，没有完成时。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 427, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "改革开放是决定当代中国命运的关键一招，也是决定实现“两个一百年”奋斗目标、实现中华民族伟大复兴的关键一招。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 428, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "改革让中国道路越走越宽广。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 429, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“法令行则国治，法令驰则国乱。”法治是一个国家发展的重要保障，是治国理政的基本方式，依法治国是我们党领导人民治理国家的基本方略。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 430, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "在1945年中国共产党第七次全国代表大会上，我们党把毛泽东思想确立为党的指导思想，使全党有了在思想上、政治上、组织上达到空前团结和统一的牢固的理论基础。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 431, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "有什么样的发展观，就会有什么样的发展道路、发展模式和发展战略。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 432, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "和平、发展和融合是当今时代的主题，每一个国家都在为之而奋斗。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 433, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "学习科学发展观，要紧密联系党和国家事业的发展要求、改革和发展中出现的新情况新问题。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 434, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党惩治和预防腐败的方针是标本兼治、综合治理、惩防并举、注重预防。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 435, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "解放思想，就是使思想和实际相符合，使主观和客观相符合，就是实事求是。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 436, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们党的作风包括政治作风、学风、工作作风、领导作风和干部生活作风。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 437, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“解放思想、实事求是”是邓小平理论的精髓。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 438, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "政党是社会组织的一种，是一种最高级、最规整的政治组织。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 439, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三严三实”是对中国传统文化修身、齐家、治国、平天下思想的发展与升华。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 440, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党要长期执政需要加强作风建设，密切党群关系，赢得群众认同，巩固执政的群众基础。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 441, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三严三实”着眼于解决党风廉政建设中存在的突出问题，主要体现了党要管党、从严治党的基本要求。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 442, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党人的理想信念是对中国特色社会主义的信念。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 443, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "政党生来就把掌握和控制国家政权作为实现和维护其所代表的群体的利益的主要手段。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 444, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "实现决策科学化和实现决策民主化的路径、程序和方法是不一样的。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 445, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“三严三实”中的谋事要实，就是要从实际出发谋划事业和工作，使点子、政策、方案符合实际情况、符合客观规律、符合科学精神，不好高骛远，不脱离实际。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 446, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "严以用权，就是要坚持用权为民，按规则、按制度行使权力，把权力关进制度的笼子里，任何时候都不搞特权、不以权谋私。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 447, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的纪律是铁的纪律，包含强制性、严肃性和统一性三个含义。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 448, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "每个正式党员都享有选举权和被选举权。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 449, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党组织对于党员提出的请求，应及时受理。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 450, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "对于受到留党察看的党员，留党察看期满后，坚持错误不改或者又发现其他应受党纪处分的错误的，应当开除其党籍。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 451, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党组织进行选举时，投不赞成票者可以另选他人。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 452, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党组织对于持有不同意见的党员，应当对其进行帮助、教育。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 453, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "对侵犯党员权利义务行为的处理可以与党纪处分合并使用。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 454, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员享有的党章规定的各项权利必须受到尊重和保护，党的任何一级组织、任何党员都无权剥夺。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 455, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持在党的纪律面前人人平等，不允许任何党员享有特权。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 456, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "申请入党的人，只要上级党组织批准，并且经过预备期的考察，就一定能成为正式党员。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 457, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“年满十八周岁”是申请入党的起始年龄，不满十八周岁的人不能入党。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 458, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "张某从商多年，是一家大型企业的法人代表，所以张某不能申请入党。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 459, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "王某只有小学学历，辍学后以修自行车赚钱谋生，因为没有较好的学历和工作，所以不能申请入党。", "answer": "false", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 460, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "申请入党者愿意执行党的决议才能加入党的组织，不愿意执行党的决议的人就不能成为党员。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 461, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "青年大学生要树立正确的世界观、人生观和价值观，保持坚定而正确的政治方向，做好政治生涯发展规划。这样青年大学生才能真正实现自己的人生价值，成为中国特色社会主义事业的建设者和接班人。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 462, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "当代青年大学生敢于冲破落后的、陈腐的思想观念，极具创新潜质，是实现中华民族伟大复兴的重要生力军。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 463, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "培养和造就合格的社会主义建设者和接班人是一项长远的战略任务，也是一项紧迫的现实任务。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 464, "type": "判断题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚定的马克思主义信仰是战胜一切艰难困苦，取得革命、建设和改革胜利的根本保证。", "answer": "true", "explanation": "", "options": {}}, {"source": "党建基础知识", "index": 465, "type": "单选题", "score": 0, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "必须认识到，我国社会主要矛盾的变化，没有改变我们对我国社会主义所处历史阶段的判断，我国仍处于并将长期处于（）的基本国情没有变，我国是世界最大发展中国家的国际地位没有变。", "answer": "B", "explanation": "", "options": {"A": "社会主义阶段", "B": "社会主义初级阶段", "C": "社会主义中级阶段", "D": "社会主义高级阶段"}}, {"source": "党建基础知识", "index": 466, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党内最高的纪律处分是（）。", "answer": "B", "explanation": "", "options": {"A": "判处死刑", "B": "开除党籍", "C": "撤销职务", "D": "开除公职"}}, {"source": "党建基础知识", "index": 467, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "《党章》要求，要面向党旗进行入党宣誓的是（）。", "answer": "A", "explanation": "", "options": {"A": "预备党员", "B": "正式党员", "C": "党的发展对象", "D": "入党积极分子"}}, {"source": "党建基础知识", "index": 468, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员如果没有正当理由，连续（）不参加党的组织生活，或不交纳党费，或不做党所分配的工作，就被认为是自行脱党。", "answer": "A", "explanation": "", "options": {"A": "6个月", "B": "1年", "C": "18个月", "D": "2年"}}, {"source": "党建基础知识", "index": 469, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "企业、农村、机关、学校、科研院所、街道社区、社会组织、人民解放军连队和其他基层单位。凡是有正式党员（）以上的，都应当成立党的基层组织。", "answer": "B", "explanation": "", "options": {"A": "两人", "B": "三人", "C": "四人", "D": "五人"}}, {"source": "党建基础知识", "index": 470, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "《党章》规定，凡属重大问题，党的各级委员会都要按照集体领导、民主集中、个别酝酿、（）的原则，由党的委员会集体讨论，作出决定。", "answer": "A", "explanation": "", "options": {"A": "会议决定", "B": "书记个人决定", "C": "常委会决定", "D": "书记办公会"}}, {"source": "党建基础知识", "index": 471, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要坚持党管干部原则，（），把好干部标准落到实处。", "answer": "D", "explanation": "", "options": {"A": "坚持立场坚定、素质过硬，坚持五湖四海、任人唯贤，坚持事业为上、公道正派", "B": "坚持德才兼备、以德为先，坚持立场坚定、素质过硬，坚持事业为上、公道正派", "C": "坚持德才兼备、以德为先，坚持五湖四海、任人唯贤，坚持立场坚定、素质过硬", "D": "坚持德才兼备、以德为先，坚持五湖四海、任人唯贤，坚持事业为上、公道正派"}}, {"source": "党建基础知识", "index": 472, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的民主集中制的四个服从是指：党员个人服从党的组织、少数服从多数、（）、全党各个组织和全体党员服从党的全国代表大会和中央委员会。", "answer": "C", "explanation": "", "options": {"A": "党员服从干部", "B": "委员会服从代表大会", "C": "下级组织服从上级组织", "D": "地方各级委员会服从中央委员会"}}, {"source": "党建基础知识", "index": 473, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "（）是实现社会主义现代化、创造人民美好生活的必由之路。", "answer": "A", "explanation": "", "options": {"A": "中国特色社会主义道路", "B": "中国特色社会主义理论体系", "C": "中国特色社会主义制度", "D": "中国特色社会主义文化"}}, {"source": "党建基础知识", "index": 474, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "（）是中国特色社会主义的本质要求和重要保障。", "answer": "A", "explanation": "", "options": {"A": "全面依法治国", "B": "全面从严治党", "C": "全面发展经济", "D": "全面可持续发展"}}, {"source": "党建基础知识", "index": 475, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "从现在到二〇二〇年，是全面建成小康社会（）。", "answer": "B", "explanation": "", "options": {"A": "决战期", "B": "决胜期", "C": "关键期", "D": "攻坚期"}}, {"source": "党建基础知识", "index": 476, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "从全面建成小康社会到基本实现现代化，再到全面建成（），是新时代中国特色社会主义发展的战略安排。", "answer": "B", "explanation": "", "options": {"A": "创新型国家", "B": "社会主义现代化强国", "C": "社会主义现代化大国", "D": "世界一流强国"}}, {"source": "党建基础知识", "index": 477, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "以下《党章》规定，关于党员享有的权利，说法错误的是（）。", "answer": "A", "explanation": "", "options": {"A": "行使表决权、选举权、有被选举权，但无权要求罢免或撤换不称职的干部", "B": "参加党的有关会议，阅读党的有关文件，接受党的教育和培训", "C": "在党的会议上和党报党刊上，参加关于党的政策问题的讨论", "D": "对党的工作提出建议和倡议"}}, {"source": "党建基础知识", "index": 478, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持党的领导、人民当家作主、依法治国有机统一。（）是社会主义民主政治的本质特征。", "answer": "B", "explanation": "", "options": {"A": "党的领导", "B": "人民当家作主", "C": "依法治国", "D": "政治体制改革"}}, {"source": "党建基础知识", "index": 479, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的（）是党的根本性建设，决定党的建设方向和效果。", "answer": "B", "explanation": "", "options": {"A": "思想建设", "B": "政治建设", "C": "组织建设", "D": "制度建设"}}, {"source": "党建基础知识", "index": 480, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "《党章》规定，党员对党组织作出的处分决定不服，可以提出（），有关党组织必须负责处理或者迅速转递，不得扣压。", "answer": "C", "explanation": "", "options": {"A": "申辩", "B": "复议", "C": "申诉", "D": "诉讼"}}, {"source": "党建基础知识", "index": 481, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "承认党的（），是对入党者的最基本的要求。", "answer": "B", "explanation": "", "options": {"A": "制度和章程", "B": "纲领和章程", "C": "纲领和制度", "D": "纲领和规章"}}, {"source": "党建基础知识", "index": 482, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "（）是检验党员是否具有组织观念的标志。", "answer": "C", "explanation": "", "options": {"A": "承认党的纲领和章程", "B": "愿意参加党的一个组织并在其中积极工作", "C": "按期缴纳党费", "D": "执行党的决议"}}, {"source": "党建基础知识", "index": 483, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "强化党员教育培训，要以（）为重点。", "answer": "A", "explanation": "", "options": {"A": "增强党性、提高素质", "B": "加强学习，提高认识", "C": "注重学习，实践结合", "D": "敢于实践，乐于服务"}}, {"source": "党建基础知识", "index": 484, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党员的党龄，从（）之日算起。", "answer": "D", "explanation": "", "options": {"A": "递交入党志愿书", "B": "支部委员会确定为党的发展对象", "C": "支部大会通过其为预备党员", "D": "预备期满转为正式党员"}}, {"source": "党建基础知识", "index": 485, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的根本宗旨是（）。", "answer": "C", "explanation": "", "options": {"A": "人民的利益高于一切", "B": "毫不利己，专门利人", "C": "全心全意为人民服务", "D": "解放思想、实事求是"}}, {"source": "党建基础知识", "index": 486, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党人的初心和使命，就是为中国人民（） ，为中华民族（）。这个初心和使命是激励中国共产党人不断前进的根本动力。", "answer": "C", "explanation": "", "options": {"A": "谋幸福，谋未来", "B": "谋生活，谋复兴", "C": "谋幸福，谋复兴", "D": "谋生活，谋未来"}}, {"source": "党建基础知识", "index": 487, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持反腐败无禁区、全覆盖、零容忍，坚定不移“打虎”、“拍蝇”、“猎狐”，（）的目标初步实现，（）的笼子越扎越牢，（）的堤坝正在构筑，反腐败斗争压倒性态势已经形成并巩固发展。", "answer": "A", "explanation": "", "options": {"A": "不敢腐　不能腐　不想腐", "B": "不能腐　不敢腐　不想腐", "C": "不想腐　不敢腐　不能腐", "D": "不敢腐　不想腐　不能腐"}}, {"source": "党建基础知识", "index": 488, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十九大的主题是：不忘初心，（），高举中国特色社会主义伟大旗帜，决胜全面建成小康社会，夺取新时代中国特色社会主义伟大胜利，为实现中华民族伟大复兴的中国梦不懈奋斗。", "answer": "B", "explanation": "", "options": {"A": "继续前进", "B": "牢记使命", "C": "方得始终", "D": "砥砺前行"}}, {"source": "党建基础知识", "index": 489, "type": "单选题", "score": 1, "difficulty": 1, "scope": "仅自己", "tags": "", "analysis": "", "stem": "《党章》规定，党组织对违犯党的纪律的党员，应当本着（）的精神，按照错误性质和情节轻重，给以批评教育直至纪律处分。", "answer": "C", "explanation": "", "options": {"A": "从严治党", "B": "批评与自我批评", "C": "惩前毖后，治病救人", "D": "严肃纪律"}}, {"source": "党建基础知识", "index": 490, "type": "多选题", "score": 0, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "出台中央八项规定，严厉整治（）、（）、（）和（），坚决反对特权。", "answer": "A;C;D;E", "explanation": "", "options": {"A": "形式主义", "B": "个人主义", "C": "享乐主义", "D": "奢靡之风", "E": "官僚主义"}}, {"source": "党建基础知识", "index": 491, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持（）的要求，开展党的群众路线教育实践活动和“三严三实”专题教育，推进“两学一做”学习教育常态化制度化，全党理想信念更加坚定、党性更加坚强。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "照镜子", "B": "正衣冠", "C": "洗洗澡", "D": "治治病"}}, {"source": "党建基础知识", "index": 492, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "全党要更加自觉地增强（）、（）、（）、（），既不走封闭僵化的老路，也不走改旗易帜的邪路，保持政治定力，坚持实干兴邦，始终坚持和发展中国特色社会主义。", "answer": "B;C;D;E", "explanation": "", "options": {"A": "思想自信", "B": "理论自信", "C": "制度自信", "D": "文化自信", "E": "道路自信"}}, {"source": "党建基础知识", "index": 493, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党政军民学，东西南北中，党是领导一切的。必须增强（），自觉维护党中央权威和集中统一领导，自觉在思想上政治上行动上同党中央保持高度一致。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "政治意识", "B": "大局意识", "C": "核心意识", "D": "看齐意识", "E": "纪律意识"}}, {"source": "党建基础知识", "index": 494, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "巩固和发展爱国统一战线。坚持（），支持民主党派按照中国特色社会主义参政党要求更好履行职能。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "长期共存", "B": "互相监督", "C": "肝胆相照", "D": "荣辱与共"}}, {"source": "党建基础知识", "index": 495, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "新时代中国特色社会主义思想，是（），必须长期坚持并不断发展。", "answer": "A;B;C;D;E", "explanation": "", "options": {"A": "对马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观的继承和发展", "B": "马克思主义中国化最新成果", "C": "党和人民实践经验和集体智慧的结晶", "D": "中国特色社会主义理论体系的重要组成部分", "E": "全党全国人民为实现中华民族伟大复兴而奋斗的行动指南"}}, {"source": "党建基础知识", "index": 496, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "建设一支（）、（）、（）的人民军队，是实现“两个一百年”奋斗目标、实现中华民族伟大复兴的战略支撑。", "answer": "A;C;D", "explanation": "", "options": {"A": "听党指挥", "B": "骁勇善战", "C": "能打胜仗", "D": "作风优良"}}, {"source": "党建基础知识", "index": 497, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "以下关于发展党员，说法正确的是（）。", "answer": "A;B;C;D", "explanation": "", "options": {"A": "申请入党的人，要填写入党志愿书，要有两名正式党员作介绍人，要经过支部大会通过和上级党组织批准，并且经过预备期的考察，才能成为正式党员。", "B": "介绍人要认真了解申请人的思想、品质、经历和工作表现，向他解释党的纲领和党的章程，说明党员的条件、义务和权利，并向党组织作出负责的报告。", "C": "党的支部委员会对申请入党的人，要注意征求党内外有关群众的意见，进行严格的审查，认为合格后再提交支部大会讨论。", "D": "上级党组织在批准申请人入党以前，要派人同他谈话，作进一步的了解，并帮助他提高对党的认识。"}}, {"source": "党建基础知识", "index": 498, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "以下关于党的地方各级代表大会的职权，说法错误的是（）。", "answer": "C;D", "explanation": "", "options": {"A": "讨论本地区范围内的重大问题并作出决议", "B": "选举同级党的委员会，选举同级党的纪律检查委员会", "C": "审查中央纪律检查委员会的报告", "D": "选举中央委员会"}}, {"source": "党建基础知识", "index": 499, "type": "多选题", "score": 2, "difficulty": 2, "scope": "仅自己", "tags": "", "analysis": "", "stem": "新时代坚持和发展中国特色社会主义的基本方略是（）。", "answer": "A;B;C;D;E", "explanation": "", "options": {"A": "坚持党对一切工作的领导，坚持以人民为中心，坚持全面深化改革", "B": "坚持新发展理念，坚持人民当家作主，坚持全面依法治国", "C": "坚持社会主义核心价值体系，坚持在发展中保障和改善民生，坚持人与自然和谐共生", "D": "坚持总体国家安全观，坚持党对人民军队的绝对领导，坚持“一国两制”和推进祖国统一", "E": "坚持推动构建人类命运共同体，坚持全面从严治党"}}, {"source": "党的二十大题库", "index": 1.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国共产党第二十次全国代表大会，是在全党全国各族人民迈上全面建设社会主义现代化国家新征程、向（）奋斗目标进军的关键时刻召开的一次十分重要的大会。", "answer": "B", "explanation": "", "options": {"A": "第一个百年", "B": "第二个百年", "C": "第三个百年", "D": "第四个百年"}}, {"source": "党的二十大题库", "index": 2.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "党的二十大的主题是：高举中国特色社会主义伟大旗帜，全面贯彻新时代中国特色社会主义思想，弘扬伟大建党精神，自信自强、守正创新，（）、勇毅前行，为全面建设社会主义现代化国家、全面推进中华民族伟大复兴而团结奋斗。", "answer": "B", "explanation": "", "options": {"A": "团结奋斗", "B": "踔厉奋发", "C": "不忘初心", "D": "蹄疾步稳"}}, {"source": "党的二十大题库", "index": 3.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们隆重庆祝中国共产党成立一百周年、中华人民共和国成立七十周年，制定（）历史决议，在全党开展党史学习教育。", "answer": "C", "explanation": "", "options": {"A": "第一个", "B": "第二个", "C": "第三个", "D": "第四个"}}, {"source": "党的二十大题库", "index": 4.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "面对突如其来的新冠肺炎疫情，我们坚持人民至上、（），坚持动态清零不动摇，开展抗击疫情人民战争、总体战、阻击战，最大限度保护了人民生命安全和身体健康，统筹疫情防控和经济社会发展取得重大积极成果。", "answer": "C", "explanation": "", "options": {"A": "健康至上", "B": "安全至上", "C": "生命至上", "D": "发展至上"}}, {"source": "党的二十大题库", "index": 5.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十年来，我们经历了对党和人民事业具有重大现实意义和深远历史意义的三件大事：一是迎来中国共产党成立一百周年，二是中国特色社会主义进入（），三是完成脱贫攻坚、全面建成小康社会的历史任务，实现第一个百年奋斗目标。", "answer": "D", "explanation": "", "options": {"A": "新阶段", "B": "新征程", "C": "新道路", "D": "新时代"}}, {"source": "党的二十大题库", "index": 6.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们创立了习近平新时代中国特色社会主义思想，明确坚持和发展中国特色社会主义的基本方略，提出一系列治国理政新理念新思想新战略，实现了马克思主义中国化时代化（）。", "answer": "A", "explanation": "", "options": {"A": "新的飞跃", "B": "新的发展", "C": "新的进步", "D": "新的创新"}}, {"source": "党的二十大题库", "index": 7.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们经过接续奋斗，实现了小康这个中华民族的千年梦想，打赢了人类历史上规模最大的脱贫攻坚战，全国八百三十二个贫困县全部摘帽，近（）农村贫困人口实现脱贫，九百六十多万贫困人口实现易地搬迁。", "answer": "C", "explanation": "", "options": {"A": "9000万", "B": "7700万", "C": "一亿", "D": "两亿"}}, {"source": "党的二十大题库", "index": 8.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "国内生产总值从五十四万亿元增长到一百一十四万亿元，我国经济总量占世界经济的比重达百分之十八点五，提高七点二个百分点，稳居世界（）。", "answer": "B", "explanation": "", "options": {"A": "第一位", "B": "第二位", "C": "第三位", "D": "第四位"}}, {"source": "党的二十大题库", "index": 9.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我国制造业规模、外汇储备稳居世界（）。", "answer": "A", "explanation": "", "options": {"A": "第一", "B": "第二", "C": "第三", "D": "第四"}}, {"source": "党的二十大题库", "index": 10.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "基础研究和原始创新不断加强，一些关键核心技术实现突破，战略性新兴产业发展壮大，载人航天、探月探火、深海深地探测、超级计算机、卫星导航、量子信息、核电技术、大飞机制造、生物医药等取得重大成果，进入（）国家行列。", "answer": "B", "explanation": "", "options": {"A": "发展型", "B": "创新型", "C": "智能性", "D": "数字型"}}, {"source": "党的二十大题库", "index": 11.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我国成为一百四十多个国家和地区的主要贸易伙伴，货物贸易总额居（），吸引外资和对外投资居世界前列，形成更大范围、更宽领域、更深层次对外开放格局。", "answer": "A", "explanation": "", "options": {"A": "世界第一", "B": "世界第二", "C": "世界第三", "D": "世界第四"}}, {"source": "党的二十大题库", "index": 12.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十年来，我国坚持走中国特色社会主义政治发展道路，全面发展（），社会主义民主政治制度化、规范化、程序化全面推进。", "answer": "A", "explanation": "", "options": {"A": "全过程人民民主", "B": "全方位人民民主", "C": "全覆盖人民民主", "D": "全人类人民民主"}}, {"source": "党的二十大题库", "index": 13.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十年来，人民群众获得感、幸福感、安全感更加充实、更有保障、更可持续，（）取得新成效。", "answer": "B", "explanation": "", "options": {"A": "脱贫攻坚", "B": "共同富裕", "C": "经济创新", "D": "社会治理"}}, {"source": "党的二十大题库", "index": 14.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持绿水青山就是（）的理念，坚持山水林田湖草沙一体化保护和系统治理，全方位、全地域、全过程加强生态环境保护，生态环境保护发生历史性、转折性、全局性变化，我们的祖国天更蓝、山更绿、水更清。", "answer": "A", "explanation": "", "options": {"A": "金山银山", "B": "高质量发展", "C": "人与自然和谐共生", "D": "生态文明共同体"}}, {"source": "党的二十大题库", "index": 15.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要贯彻（），以坚定的意志品质维护国家主权、安全、发展利益，国家安全得到全面加强。", "answer": "D", "explanation": "", "options": {"A": "联合国宪章", "B": "独立自主原则", "C": "和平与发展的宗旨", "D": "总体国家安全观"}}, {"source": "党的二十大题库", "index": 16.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "十年来，共建共治共享的社会治理制度进一步健全，扫黑除恶专项斗争取得阶段性成果，有力应对一系列重大自然灾害，（）建设迈向更高水平。", "answer": "A", "explanation": "", "options": {"A": "平安中国", "B": "健康中国", "C": "和谐中国", "D": "绿色中国"}}, {"source": "党的二十大题库", "index": 17.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要全面准确推进“一国两制”实践，坚持“一国两制”、“港人治港”、“澳人治澳”、（）的方针。", "answer": "A", "explanation": "", "options": {"A": "高度自治", "B": "全面自治", "C": "中央集权", "D": "中央全面管制权"}}, {"source": "党的二十大题库", "index": 18.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "全面推进中国特色大国外交，推动构建人类命运共同体，坚定维护国际公平正义，毫不动摇反对任何单边主义、保护主义、（）。", "answer": "B", "explanation": "", "options": {"A": "多边主义", "B": "霸凌行径", "C": "零和思维", "D": "零和博弈"}}, {"source": "党的二十大题库", "index": 19.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "“打虎”、“拍蝇”、（）多管齐下，我国反腐败斗争取得压倒性胜利并全面巩固，消除了党、国家、军队内部存在的严重隐患。", "answer": "C", "explanation": "", "options": {"A": "“杀狐”", "B": "“杀狼”", "C": "“猎狐”", "D": "“猎犬”"}}, {"source": "党的二十大题库", "index": 20.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "经过不懈努力，党找到了（）这一跳出治乱兴衰历史周期率的第二个答案，确保党永远不变质、不变色、不变味。", "answer": "D", "explanation": "", "options": {"A": "全面从严治党", "B": "反腐败斗争", "C": "自我斗争", "D": "自我革命"}}, {"source": "党的二十大题库", "index": 21.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "新时代的伟大成就是（）一道拼出来、干出来、奋斗出来的！", "answer": "B", "explanation": "", "options": {"A": "中国共产党", "B": "党和人民", "C": "中国人民", "D": "全国各民族"}}, {"source": "党的二十大题库", "index": 22.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "拥有马克思主义科学理论指导是我们党坚定信仰信念、把握历史主动的（）。", "answer": "C", "explanation": "", "options": {"A": "核心所在", "B": "基本要求", "C": "根本所在", "D": "根本要求"}}, {"source": "党的二十大题库", "index": 23.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "从现在起，中国共产党的中心任务就是团结带领全国各族人民全面建成社会主义现代化强国、实现第二个百年奋斗目标，以（）全面推进中华民族伟大复兴。", "answer": "B", "explanation": "", "options": {"A": "创新型现代化", "B": "中国式现代化", "C": "全面性现代化", "D": "改格式现代化"}}, {"source": "党的二十大题库", "index": 24.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "中国式现代化，是（）领导的社会主义现代化，既有各国现代化的共同特征，更有基于自己国情的中国特色。", "answer": "A", "explanation": "", "options": {"A": "中国共产党", "B": "全国人民", "C": "工人阶级", "D": "无产阶级政党"}}, {"source": "党的二十大题库", "index": 25.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "未来（）是全面建设社会主义现代化国家开局起步的关键时期。", "answer": "A", "explanation": "", "options": {"A": "五年", "B": "六年", "C": "八年", "D": "十年"}}, {"source": "党的二十大题库", "index": 26.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们必须增强忧患意识，坚持（），做到居安思危、未雨绸缪，准备经受风高浪急甚至惊涛骇浪的重大考验。", "answer": "C", "explanation": "", "options": {"A": "大局意识", "B": "核心意识", "C": "底线思维", "D": "博弈思维"}}, {"source": "党的二十大题库", "index": 27.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要坚持（）的发展思想。不断实现发展为了人民、发展依靠人民、发展成果由人民共享，让现代化建设成果更多更公平惠及全体人民。", "answer": "B", "explanation": "", "options": {"A": "以经济为中心", "B": "以人民为中心", "C": "共同富裕", "D": "全过程人民民主"}}, {"source": "党的二十大题库", "index": 28.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "（）是全面建设社会主义现代化国家的首要任务。", "answer": "D", "explanation": "", "options": {"A": "经济增长", "B": "科技强国", "C": "军事强国", "D": "高质量发展"}}, {"source": "党的二十大题库", "index": 29.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "没有坚实的（）基础，就不可能全面建成社会主义现代化强国。", "answer": "A", "explanation": "", "options": {"A": "物质技术", "B": "核心科技", "C": "人才保障", "D": "军事实力"}}, {"source": "党的二十大题库", "index": 30.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要坚持把发展经济的着力点放在（）上，推进新型工业化，加快建设制造强国、质量强国、航天强国、交通强国、网络强国、数字中国。", "answer": "B", "explanation": "", "options": {"A": "共享经济", "B": "实体经济", "C": "数字经济", "D": "创新经济"}}, {"source": "党的二十大题库", "index": 31.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "全方位夯实粮食安全根基，要牢牢守住（）亩耕地红线。", "answer": "A", "explanation": "", "options": {"A": "十八亿", "B": "十五亿", "C": "十三亿", "D": "十亿"}}, {"source": "党的二十大题库", "index": 32.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "深化农村土地制度改革，赋予农民更加充分的财产权益。要保障进城落户农民合法土地权益，鼓励依法自愿（）。", "answer": "B", "explanation": "", "options": {"A": "无偿转让", "B": "有偿转让", "C": "自由流转", "D": "自由买卖"}}, {"source": "党的二十大题库", "index": 33.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要积极推进（），建设全民终身学习的学习型社会、学习型大国。", "answer": "A", "explanation": "", "options": {"A": "教育数字化", "B": "科技数字化", "C": "技术创新", "D": "全民阅读"}}, {"source": "党的二十大题库", "index": 34.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要坚持（）在我国现代化建设全局中的核心地位。", "answer": "C", "explanation": "", "options": {"A": "开放", "B": "自立", "C": "创新", "D": "改革"}}, {"source": "党的二十大题库", "index": 35.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "（）是社会主义民主政治的本质属性，是最广泛、最真实、最管用的民主。", "answer": "B", "explanation": "", "options": {"A": "人民民主", "B": "全过程人民民主", "C": "党的领导", "D": "政治协商"}}, {"source": "党的二十大题库", "index": 36.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "必须坚定不移走中国特色社会主义政治发展道路，坚持（）、人民当家作主、依法治国有机统一。", "answer": "A", "explanation": "", "options": {"A": "党的领导", "B": "脱贫攻坚", "C": "共同富裕", "D": "高质量发展"}}, {"source": "党的二十大题库", "index": 37.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "坚持和完善中国共产党领导的多党合作和政治协商制度，要完善（）和委员联系界别群众制度机制。", "answer": "A", "explanation": "", "options": {"A": "人民政协民主监督", "B": "人大监督", "C": "基层党组织监督", "D": "中央委员会监督"}}, {"source": "党的二十大题库", "index": 38.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要完善（）制度，拓宽基层各类群体有序参与基层治理渠道，保障人民依法管理基层公共事务和公益事业。", "answer": "B", "explanation": "", "options": {"A": "办事透明", "B": "办事公开", "C": "办事效率", "D": "办事公正"}}, {"source": "党的二十大题库", "index": 39.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要健全以（）为基本形式的企事业单位民主管理制度，维护职工合法权益。", "answer": "A", "explanation": "", "options": {"A": "职工代表大会", "B": "职工工会", "C": "领导层管理会", "D": "职工委员会"}}, {"source": "党的二十大题库", "index": 40.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "（）是国家治理的一场深刻革命，关系党执政兴国，关系人民幸福安康，关系党和国家长治久安。", "answer": "B", "explanation": "", "options": {"A": "全面从严治党", "B": "全面依法治国", "C": "全面深化改革", "D": "全面建设社会主义现代化国家"}}, {"source": "党的二十大题库", "index": 41.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要转变政府职能，优化政府职责体系和组织结构，推进机构、职能、权限、程序、责任（），提高行政效率和公信力。", "answer": "C", "explanation": "", "options": {"A": "法律化", "B": "明晰化", "C": "法定化", "D": "流程化"}}, {"source": "党的二十大题库", "index": 42.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "深化行政执法体制改革，要全面推进严格规范（）执法，加大关系群众切身利益的重点领域执法力度，完善行政执法程序，健全行政裁量基准。", "answer": "A", "explanation": "", "options": {"A": "公正文明", "B": "公平正义", "C": "公正透明", "D": "公正规范"}}, {"source": "党的二十大题库", "index": 43.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们要坚持（）在意识形态领域指导地位的根本制度。", "answer": "C", "explanation": "", "options": {"A": "听党指挥", "B": "核心意识", "C": "马克思主义", "D": "大局意识"}}, {"source": "党的二十大题库", "index": 44.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要牢牢掌握党对意识形态工作（），全面落实意识形态工作责任制，巩固壮大奋进新时代的主流思想舆论。", "answer": "B", "explanation": "", "options": {"A": "管制权", "B": "领导权", "C": "参与权", "D": "知情权"}}, {"source": "党的二十大题库", "index": 45.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "要坚持以（）为中心的创作导向，推出更多增强人民精神力量的优秀作品，培育造就大批德艺双馨的文学艺术家和规模宏大的文化文艺人才队伍。", "answer": "B", "explanation": "", "options": {"A": "中国共产党", "B": "人民", "C": "党的历史", "D": "中国故事"}}, {"source": "党的二十大题库", "index": 46.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "（）是立党为公、执政为民的本质要求。", "answer": "C", "explanation": "", "options": {"A": "以人为本", "B": "经济建设", "C": "为民造福", "D": "社会主义发展"}}, {"source": "党的二十大题库", "index": 47.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "必须坚持在发展中保障和改善民生，鼓励（）创造美好生活，不断实现人民对美好生活的向往。", "answer": "A", "explanation": "", "options": {"A": "共同奋斗", "B": "艰苦奋斗", "C": "共同创造", "D": "自力更生"}}, {"source": "党的二十大题库", "index": 48.0, "type": "单选题", "score": 1.0, "difficulty": 1.0, "scope": "仅自己", "tags": "", "analysis": "", "stem": "我们要实现好、维护好、发展好最广大人民根本利益，紧紧抓住人民最关心最直接最现实的利益问题，坚持尽力而为、量力而行，（）、深入基层。", "answer": "B", "explanation": "", "options": {"A": "联系群众", "B": "深入群众", "C": "理解群众", "D": "听取民心"}}];
+
+// ========== STORAGE ==========
+var STORAGE_KEY_WRONG = 'quiz_wrong_book';
+var STORAGE_KEY_STATS = 'quiz_stats';
+
+function loadWrongBook() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_WRONG)) || {}; }
+  catch(e) { return {}; }
+}
+function saveWrongBook(book) {
+  localStorage.setItem(STORAGE_KEY_WRONG, JSON.stringify(book));
+}
+function loadStats() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_STATS)) || {total:0, correct:0, wrong:0}; }
+  catch(e) { return {total:0, correct:0, wrong:0}; }
+}
+function saveStats(s) {
+  localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(s));
+}
+
+// ========== HELPERS ==========
+function getFilteredQuestions() {
+  var src = document.getElementById('filterSource').value;
+  var typ = document.getElementById('filterType').value;
+  var diff = document.getElementById('filterDifficulty').value;
+  return ALL_QUESTIONS.filter(function(q) {
+    if (src !== 'all' && q.source !== src) return false;
+    if (typ !== 'all' && q.type !== typ) return false;
+    if (diff !== 'all' && String(q.difficulty) !== diff) return false;
+    return true;
+  });
+}
+
+function updateFilterCount() {
+  var count = getFilteredQuestions().length;
+  document.getElementById('filterCount').textContent = '共 ' + count + ' 题';
+  if (count === 0) {
+    document.getElementById('filterCount').textContent += '（无匹配题目）';
+  }
+}
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function parseAnswer(answer, type) {
+  if (type === '判断题') {
+    return answer === 'true' ? '正确' : '错误';
+  }
+  if (type === '多选题') {
+    return answer.split(';').filter(Boolean).sort().join('');
+  }
+  return answer.trim();
+}
+
+function answerContains(answer, letter) {
+  if (!answer) return false;
+  return answer.split(';').map(function(s){return s.trim();}).indexOf(letter) !== -1;
+}
+
+function getCorrectAnswerDisplay(q) {
+  if (q.type === '判断题') {
+    return q.answer === 'true' ? '正确' : '错误';
+  }
+  if (q.type === '多选题') {
+    return q.answer.split(';').filter(Boolean).sort().join(', ');
+  }
+  return q.answer.trim();
+}
+
+// ========== STATE ==========
+var currentTab = 'practice';
+var practiceState = { question: null, answered: false, correct: false };
+var examState = { questions: [], currentIndex: 0, answers: {}, timer: null, startTime: null, duration: 0 };
+
+// ========== RENDER ==========
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelector('[data-tab="' + tab + '"]').classList.add('active');
+  document.getElementById('filters').style.display = (tab === 'exam' || tab === 'wrongbook') ? 'none' : '';
+  if (tab === 'practice') renderPractice();
+  else if (tab === 'exam') renderExamSetup();
+  else if (tab === 'wrongbook') renderWrongBook();
+  else if (tab === 'stats') renderStats();
+}
+
+function renderPractice() {
+  updateFilterCount();
+  var filtered = getFilteredQuestions();
+  if (filtered.length === 0) {
+    document.getElementById('mainContent').innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><h3>没有匹配的题目</h3><p>请调整筛选条件</p></div>';
+    return;
+  }
+  // Pick random question
+  var q = filtered[Math.floor(Math.random() * filtered.length)];
+  practiceState = { question: q, answered: false, correct: false };
+  renderQuestionCard(q, false);
+}
+
+function renderQuestionCard(q, disabled) {
+  var meta = '';
+  meta += '<span class="badge badge-source">' + esc(q.source) + '</span>';
+  meta += '<span class="badge badge-type">' + esc(q.type) + '</span>';
+  meta += '<span class="badge badge-diff">难度 ' + (q.difficulty || '?') + '</span>';
+  meta += '<span class="badge badge-index">#' + q.index + '</span>';
+
+  var stem = esc(q.stem).replace(/_____/g, '<span class="blank">______</span>');
+
+  var optionsHtml = '';
+  if (q.type === '判断题') {
+    optionsHtml = '<div class="tf-group">' +
+      '<div class="tf-btn' + (disabled ? ' disabled' : '') + (disabled && practiceState.correct && q.answer === 'true' ? ' correct-answer' : '') + (disabled && !practiceState.correct && (practiceState.userAnswer === 'true') ? ' wrong-answer' : '') + '" data-value="true">✓ 正确</div>' +
+      '<div class="tf-btn' + (disabled ? ' disabled' : '') + (disabled && practiceState.correct && q.answer === 'false' ? ' correct-answer' : '') + (disabled && !practiceState.correct && (practiceState.userAnswer === 'false') ? ' wrong-answer' : '') + '" data-value="false">✗ 错误</div>' +
+      '</div>';
+  } else if (q.type === '多选题') {
+    optionsHtml = '<div class="options">';
+    var labels = Object.keys(q.options).sort();
+    labels.forEach(function(l) {
+      var extraClass = '';
+      if (disabled) {
+        if (answerContains(q.answer, l)) extraClass += ' correct-answer';
+        if (!practiceState.correct && practiceState.userAnswer && answerContains(practiceState.userAnswer, l)) extraClass += ' wrong-answer';
+      }
+      optionsHtml += '<div class="option' + extraClass + (disabled ? ' disabled' : '') + '" data-value="' + l + '">' +
+        '<span class="option-letter">' + l + '</span>' +
+        '<span>' + esc(q.options[l]) + '</span>' +
+        '</div>';
+    });
+    optionsHtml += '</div>';
+    optionsHtml += '<div style="margin-top:8px;font-size:12px;color:var(--text-secondary)">（多选题，点击选项选中/取消）</div>';
+  } else {
+    optionsHtml = '<div class="options">';
+    var labels = Object.keys(q.options).sort();
+    labels.forEach(function(l) {
+      var extraClass = '';
+      if (disabled) {
+        if (l === q.answer.trim()) extraClass += ' correct-answer';
+        if (!practiceState.correct && practiceState.userAnswer === l) extraClass += ' wrong-answer';
+      }
+      optionsHtml += '<div class="option' + extraClass + (disabled ? ' disabled' : '') + '" data-value="' + l + '">' +
+        '<span class="option-letter">' + l + '</span>' +
+        '<span>' + esc(q.options[l]) + '</span>' +
+        '</div>';
+    });
+    optionsHtml += '</div>';
+  }
+
+  var cardClass = 'card';
+  if (disabled && practiceState.correct) cardClass += ' correct';
+  if (disabled && !practiceState.correct) cardClass += ' wrong';
+
+  var html = '<div id="questionCard" class="' + cardClass + '">';
+  html += '<div class="question-meta">' + meta + '</div>';
+  html += '<div class="question-stem">' + stem + '</div>';
+  html += optionsHtml;
+
+  if (disabled) {
+    html += '<div class="feedback ' + (practiceState.correct ? 'correct' : 'wrong') + '">';
+    html += '<strong>' + (practiceState.correct ? '✓ 回答正确！' : '✗ 回答错误') + '</strong><br>';
+    html += '正确答案：<strong>' + esc(getCorrectAnswerDisplay(q)) + '</strong>';
+    if (q.explanation) {
+      html += '<br>解析：' + esc(q.explanation);
+    }
+    html += '</div>';
+    html += '<div class="btn-row">';
+    html += '<button class="btn btn-primary" onclick="renderPractice()">下一题 →</button>';
+    html += '<button class="btn btn-outline" onclick="renderPractice()">换一题</button>';
+    html += '</div>';
+  } else {
+    html += '<div class="btn-row">';
+    if (q.type === '多选题') {
+      html += '<button class="btn btn-primary" id="submitBtn" onclick="submitMultiAnswer()">提交答案</button>';
+    }
+    html += '<button class="btn btn-outline" onclick="renderPractice()">换一题</button>';
+    html += '</div>';
+    html += '<div id="inlineFeedback"></div>';
+  }
+
+  html += '</div>';
+  document.getElementById('mainContent').innerHTML = html;
+
+  // Bind option clicks
+  if (!disabled) {
+    if (q.type === '判断题') {
+      document.querySelectorAll('.tf-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          if (practiceState.answered) return;
+          document.querySelectorAll('.tf-btn').forEach(function(b){b.classList.remove('selected');});
+          btn.classList.add('selected');
+          practiceState.userAnswer = btn.dataset.value;
+          checkAnswer(q);
+        });
+      });
+    } else if (q.type === '多选题') {
+      document.querySelectorAll('.option').forEach(function(opt) {
+        opt.addEventListener('click', function() {
+          if (practiceState.answered) return;
+          opt.classList.toggle('selected');
+        });
+      });
+    } else {
+      document.querySelectorAll('.option').forEach(function(opt) {
+        opt.addEventListener('click', function() {
+          if (practiceState.answered) return;
+          document.querySelectorAll('.option').forEach(function(o){o.classList.remove('selected');});
+          opt.classList.add('selected');
+          practiceState.userAnswer = opt.dataset.value;
+          checkAnswer(q);
+        });
+      });
+    }
+  }
+}
+
+function submitMultiAnswer() {
+  var q = practiceState.question;
+  var selected = [];
+  document.querySelectorAll('.option.selected').forEach(function(opt) {
+    selected.push(opt.dataset.value);
+  });
+  if (selected.length === 0) {
+    document.getElementById('inlineFeedback').innerHTML = '<div class="feedback wrong">请至少选择一个选项</div>';
+    return;
+  }
+  practiceState.userAnswer = selected.sort().join(';');
+  checkAnswer(q);
+}
+
+function checkAnswer(q) {
+  practiceState.answered = true;
+  var userAnswer = practiceState.userAnswer || '';
+  var correctAnswer = String(q.answer || '').trim();
+
+  if (q.type === '判断题') {
+    practiceState.correct = (userAnswer === correctAnswer);
+  } else if (q.type === '多选题') {
+    var userSet = userAnswer.split(';').filter(Boolean).sort().join('');
+    var correctSet = correctAnswer.split(';').filter(Boolean).sort().join('');
+    practiceState.correct = (userSet === correctSet);
+  } else {
+    practiceState.correct = (userAnswer === correctAnswer);
+  }
+
+  // Update stats
+  var stats = loadStats();
+  stats.total++;
+  if (practiceState.correct) stats.correct++;
+  else stats.wrong++;
+  saveStats(stats);
+
+  // Update wrong book
+  if (!practiceState.correct) {
+    var book = loadWrongBook();
+    var key = q.source + '|' + q.index;
+    if (!book[key]) {
+      book[key] = { source: q.source, index: q.index, wrongCount: 0, addedAt: Date.now() };
+    }
+    book[key].wrongCount++;
+    book[key].lastWrong = Date.now();
+    saveWrongBook(book);
+  } else {
+    // Remove from wrong book if answered correctly
+    var book = loadWrongBook();
+    var key = q.source + '|' + q.index;
+    if (book[key]) {
+      // Decrease wrong count, remove if now correct
+      book[key].wrongCount--;
+      if (book[key].wrongCount <= 0) delete book[key];
+      saveWrongBook(book);
+    }
+  }
+
+  // Re-render with answer
+  renderQuestionCardAnswered(q);
+}
+
+function renderQuestionCardAnswered(q) {
+  // Re-render the same card in disabled state
+  var card = document.getElementById('questionCard');
+  if (!card) return;
+
+  // Update class
+  card.className = 'card ' + (practiceState.correct ? 'correct' : 'wrong');
+
+  // Update options
+  var allOpts = card.querySelectorAll('.option, .tf-btn');
+  allOpts.forEach(function(el) {
+    el.classList.add('disabled');
+  });
+
+  // Highlight correct/wrong
+  if (q.type === '判断题') {
+    card.querySelectorAll('.tf-btn').forEach(function(btn) {
+      if (q.answer === btn.dataset.value) btn.classList.add('correct-answer');
+      if (!practiceState.correct && practiceState.userAnswer === btn.dataset.value) btn.classList.add('wrong-answer');
+    });
+  } else if (q.type === '多选题') {
+    card.querySelectorAll('.option').forEach(function(opt) {
+      if (answerContains(q.answer, opt.dataset.value)) opt.classList.add('correct-answer');
+      if (!practiceState.correct && answerContains(practiceState.userAnswer || '', opt.dataset.value)) opt.classList.add('wrong-answer');
+    });
+  } else {
+    card.querySelectorAll('.option').forEach(function(opt) {
+      if (opt.dataset.value === q.answer.trim()) opt.classList.add('correct-answer');
+      if (!practiceState.correct && practiceState.userAnswer === opt.dataset.value) opt.classList.add('wrong-answer');
+    });
+  }
+
+  // Add feedback
+  var feedbackDiv = document.createElement('div');
+  feedbackDiv.className = 'feedback ' + (practiceState.correct ? 'correct' : 'wrong');
+  feedbackDiv.innerHTML = '<strong>' + (practiceState.correct ? '✓ 回答正确！' : '✗ 回答错误') + '</strong><br>' +
+    '正确答案：<strong>' + esc(getCorrectAnswerDisplay(q)) + '</strong>' +
+    (q.explanation ? '<br>解析：' + esc(q.explanation) : '');
+  card.appendChild(feedbackDiv);
+
+  // Replace submit button
+  var submitBtn = document.getElementById('submitBtn');
+  if (submitBtn) submitBtn.remove();
+
+  // Add next button
+  var btnRow = card.querySelector('.btn-row');
+  if (!btnRow) {
+    btnRow = document.createElement('div');
+    btnRow.className = 'btn-row';
+    card.appendChild(btnRow);
+  }
+  btnRow.innerHTML = '<button class="btn btn-primary" onclick="renderPractice()">下一题 →</button>' +
+    '<button class="btn btn-outline" onclick="renderPractice()">换一题</button>';
+}
+
+// ========== EXAM MODE ==========
+function renderExamSetup() {
+  var filtered = getFilteredQuestions();
+  var maxQ = Math.min(filtered.length, 100);
+  var html = '<div class="card exam-setup">';
+  html += '<h2>模拟考试</h2>';
+  html += '<p style="color:var(--text-secondary);margin-bottom:20px">从 ' + filtered.length + ' 道题中随机抽题，限时作答</p>';
+  html += '<div class="setup-row">';
+  html += '<div class="setup-item"><label>题目数量</label><input id="examCount" type="number" value="' + Math.min(maxQ, 20) + '" min="1" max="' + maxQ + '"></div>';
+  html += '<div class="setup-item"><label>考试时长（分钟）</label><input id="examDuration" type="number" value="30" min="1" max="180"></div>';
+  html += '</div>';
+  html += '<button class="btn btn-primary" style="font-size:18px;padding:14px 48px" onclick="startExam()">开始考试</button>';
+  html += '</div>';
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function startExam() {
+  var count = parseInt(document.getElementById('examCount').value) || 20;
+  var duration = parseInt(document.getElementById('examDuration').value) || 30;
+  var filtered = getFilteredQuestions();
+  if (filtered.length === 0) { alert('没有匹配的题目'); return; }
+  if (count > filtered.length) count = filtered.length;
+
+  examState.questions = shuffle(filtered).slice(0, count);
+  examState.currentIndex = 0;
+  examState.answers = {};
+  examState.duration = duration * 60;
+  examState.startTime = Date.now();
+
+  // Start timer
+  clearInterval(examState.timer);
+  examState.timer = setInterval(updateExamTimer, 1000);
+
+  renderExamQuestion();
+}
+
+function updateExamTimer() {
+  var elapsed = Math.floor((Date.now() - examState.startTime) / 1000);
+  var remaining = Math.max(0, examState.duration - elapsed);
+  var mins = Math.floor(remaining / 60);
+  var secs = remaining % 60;
+  var timerEl = document.getElementById('examTimer');
+  if (!timerEl) { clearInterval(examState.timer); return; }
+  timerEl.textContent = '⏱ ' + pad(mins) + ':' + pad(secs);
+  timerEl.className = 'exam-timer' + (remaining < 60 ? ' danger' : remaining < 300 ? ' warning' : '');
+  if (remaining <= 0) submitExam();
+}
+
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+function renderExamQuestion() {
+  if (examState.currentIndex >= examState.questions.length) { submitExam(); return; }
+
+  var q = examState.questions[examState.currentIndex];
+  var idx = examState.currentIndex;
+  var total = examState.questions.length;
+  var elapsed = Math.floor((Date.now() - examState.startTime) / 1000);
+  var remaining = Math.max(0, examState.duration - elapsed);
+
+  var html = '<div class="progress-bar"><div class="progress-fill" style="width:' + ((idx/total)*100) + '%"></div></div>';
+  html += '<div class="exam-timer" id="examTimer">⏱ ' + pad(Math.floor(remaining/60)) + ':' + pad(remaining%60) + '</div>';
+
+  var meta = '';
+  meta += '<span class="badge badge-source">' + esc(q.source) + '</span>';
+  meta += '<span class="badge badge-type">' + esc(q.type) + '</span>';
+  meta += '<span class="badge badge-index">' + (idx + 1) + ' / ' + total + '</span>';
+
+  var stem = esc(q.stem).replace(/_____/g, '<span class="blank">______</span>');
+
+  var prevAnswer = examState.answers[idx] || '';
+
+  var optionsHtml = '';
+  if (q.type === '判断题') {
+    optionsHtml = '<div class="tf-group">' +
+      '<div class="tf-btn' + (prevAnswer === 'true' ? ' selected' : '') + '" data-value="true" onclick="setExamAnswer(' + idx + ', \'true\')">✓ 正确</div>' +
+      '<div class="tf-btn' + (prevAnswer === 'false' ? ' selected' : '') + '" data-value="false" onclick="setExamAnswer(' + idx + ', \'false\')">✗ 错误</div>' +
+      '</div>';
+  } else if (q.type === '多选题') {
+    optionsHtml = '<div class="options">';
+    Object.keys(q.options).sort().forEach(function(l) {
+      var sel = prevAnswer && answerContains(prevAnswer, l);
+      optionsHtml += '<div class="option' + (sel ? ' selected' : '') + '" data-value="' + l + '" onclick="toggleExamMulti(' + idx + ', \'' + l + '\')">' +
+        '<span class="option-letter">' + l + '</span>' +
+        '<span>' + esc(q.options[l]) + '</span>' +
+        '</div>';
+    });
+    optionsHtml += '</div>';
+    optionsHtml += '<div style="margin-top:8px;font-size:12px;color:var(--text-secondary)">（多选题，点击选项选中/取消）</div>';
+  } else {
+    optionsHtml = '<div class="options">';
+    Object.keys(q.options).sort().forEach(function(l) {
+      optionsHtml += '<div class="option' + (prevAnswer === l ? ' selected' : '') + '" data-value="' + l + '" onclick="setExamAnswer(' + idx + ', \'' + l + '\')">' +
+        '<span class="option-letter">' + l + '</span>' +
+        '<span>' + esc(q.options[l]) + '</span>' +
+        '</div>';
+    });
+    optionsHtml += '</div>';
+  }
+
+  html += '<div class="card">';
+  html += '<div class="question-meta">' + meta + '</div>';
+  html += '<div class="question-stem">' + stem + '</div>';
+  html += optionsHtml;
+  html += '<div class="btn-row">';
+  if (idx > 0) html += '<button class="btn btn-ghost" onclick="examNav(' + (idx - 1) + ')">← 上一题</button>';
+  html += '<button class="btn btn-ghost" onclick="examNav(' + (idx + 1) + ')">' + (idx < total - 1 ? '下一题 →' : '交卷') + '</button>';
+  html += '</div>';
+  html += '<div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">';
+  for (var i = 0; i < total; i++) {
+    var cls = 'btn btn-ghost';
+    if (examState.answers[i]) cls += ' answered';
+    html += '<button class="' + cls + '" style="padding:4px 10px;min-width:30px;font-size:12px;' + (examState.answers[i] ? 'background:#dbeafe;' : '') + (i === idx ? 'border:2px solid var(--primary);' : '') + '" onclick="examNav(' + i + ')">' + (i + 1) + '</button>';
+  }
+  html += '</div>';
+  html += '</div>';
+
+  document.getElementById('mainContent').innerHTML = html;
+  // Restart timer display
+  if (examState.timer) clearInterval(examState.timer);
+  examState.timer = setInterval(updateExamTimer, 1000);
+}
+
+function setExamAnswer(idx, value) {
+  examState.answers[idx] = value;
+}
+
+function toggleExamMulti(idx, letter) {
+  var current = (examState.answers[idx] || '').split(';').filter(Boolean);
+  var pos = current.indexOf(letter);
+  if (pos >= 0) current.splice(pos, 1);
+  else current.push(letter);
+  examState.answers[idx] = current.sort().join(';');
+  renderExamQuestion();
+}
+
+function examNav(newIdx) {
+  if (newIdx < 0 || newIdx >= examState.questions.length) return;
+  examState.currentIndex = newIdx;
+  renderExamQuestion();
+}
+
+function submitExam() {
+  clearInterval(examState.timer);
+  var total = examState.questions.length;
+  var correctCount = 0;
+  var results = [];
+
+  examState.questions.forEach(function(q, i) {
+    var userAnswer = examState.answers[i] || '';
+    var correctAnswer = String(q.answer || '').trim();
+    var isCorrect = false;
+
+    if (q.type === '判断题') {
+      isCorrect = (userAnswer === correctAnswer);
+    } else if (q.type === '多选题') {
+      var userSet = userAnswer.split(';').filter(Boolean).sort().join('');
+      var correctSet = correctAnswer.split(';').filter(Boolean).sort().join('');
+      isCorrect = (userSet === correctSet);
+    } else {
+      isCorrect = (userAnswer === correctAnswer);
+    }
+
+    if (isCorrect) correctCount++;
+    results.push({ question: q, userAnswer: userAnswer, correct: isCorrect });
+  });
+
+  var score = Math.round((correctCount / total) * 100);
+  var elapsed = Math.floor((Date.now() - examState.startTime) / 1000);
+  var mins = Math.floor(elapsed / 60);
+  var secs = elapsed % 60;
+
+  // Update stats
+  var stats = loadStats();
+  stats.total += total;
+  stats.correct += correctCount;
+  stats.wrong += (total - correctCount);
+  saveStats(stats);
+
+  // Update wrong book
+  var book = loadWrongBook();
+  results.forEach(function(r) {
+    if (!r.correct) {
+      var key = r.question.source + '|' + r.question.index;
+      if (!book[key]) { book[key] = { source: r.question.source, index: r.question.index, wrongCount: 0, addedAt: Date.now() }; }
+      book[key].wrongCount++;
+      book[key].lastWrong = Date.now();
+    }
+  });
+  saveWrongBook(book);
+
+  var html = '<div class="card result-card">';
+  html += '<div style="font-size:18px;margin-bottom:8px">考试完成</div>';
+  html += '<div class="result-score">' + score + '</div>';
+  html += '<div style="font-size:24px;color:var(--text-secondary)">分</div>';
+  html += '<div class="result-detail">用时 ' + mins + ' 分 ' + secs + ' 秒</div>';
+  html += '<div class="result-stats">';
+  html += '<div class="stat-box stat-correct"><div class="stat-num">' + correctCount + '</div><div class="stat-label">正确</div></div>';
+  html += '<div class="stat-box stat-wrong"><div class="stat-num">' + (total - correctCount) + '</div><div class="stat-label">错误</div></div>';
+  html += '<div class="stat-box"><div class="stat-num" style="color:var(--primary)">' + total + '</div><div class="stat-label">总题数</div></div>';
+  html += '</div>';
+  html += '<button class="btn btn-primary" style="margin-top:8px" onclick="switchTab(\'exam\')">再来一次</button> ';
+  html += '<button class="btn btn-outline" style="margin-top:8px" onclick="switchTab(\'practice\')">返回刷题</button>';
+
+  // Show wrong questions summary
+  var wrongResults = results.filter(function(r) { return !r.correct; });
+  if (wrongResults.length > 0) {
+    html += '<div style="text-align:left;margin-top:24px"><h3 style="margin-bottom:12px">错题回顾</h3>';
+    wrongResults.forEach(function(r) {
+      html += '<div style="padding:12px;margin-bottom:8px;background:#fef2f2;border-radius:8px;font-size:14px">';
+      html += '<strong>#' + r.question.index + '</strong> ' + esc(r.question.stem).substring(0, 80) + '...';
+      html += '<br><span style="color:var(--danger)">你的答案：' + esc(getUserAnswerDisplay(r)) + '</span>';
+      html += ' <span style="color:var(--success)">正确答案：' + esc(getCorrectAnswerDisplay(r.question)) + '</span>';
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+
+  html += '</div>';
+  document.getElementById('mainContent').innerHTML = html;
+  examState = { questions: [], currentIndex: 0, answers: {}, timer: null, startTime: null, duration: 0 };
+}
+
+function getUserAnswerDisplay(r) {
+  var q = r.question;
+  if (q.type === '判断题') return r.userAnswer === 'true' ? '正确' : r.userAnswer === 'false' ? '错误' : '未作答';
+  if (q.type === '多选题') {
+    var parts = (r.userAnswer || '').split(';').filter(Boolean);
+    return parts.length > 0 ? parts.join(', ') : '未作答';
+  }
+  return r.userAnswer || '未作答';
+}
+
+// ========== WRONG BOOK ==========
+function renderWrongBook() {
+  var book = loadWrongBook();
+  var keys = Object.keys(book);
+  if (keys.length === 0) {
+    document.getElementById('mainContent').innerHTML = '<div class="card empty-state"><div class="empty-icon" style="font-size:56px">📖</div><h3>错题本为空</h3><p>做错的题目会自动收集到这里</p><button class="btn btn-primary" style="margin-top:16px" onclick="switchTab(\'practice\')">去刷题</button></div>';
+    return;
+  }
+
+  // Match wrong book entries with actual questions
+  var entries = [];
+  keys.forEach(function(key) {
+    var info = book[key];
+    var parts = key.split('|');
+    var q = findQuestion(parts[0], parts[1]);
+    if (q) {
+      entries.push({ key: key, info: info, question: q });
+    }
+  });
+
+  // Sort by most recent first
+  entries.sort(function(a, b) { return (b.info.lastWrong || 0) - (a.info.lastWrong || 0); });
+
+  var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">';
+  html += '<h2>错题本（' + entries.length + ' 题）</h2>';
+  html += '<div>';
+  html += '<button class="btn btn-primary" style="margin-right:8px" onclick="practiceWrong()">练习错题</button>';
+  html += '<button class="btn btn-danger" style="margin-right:8px" onclick="clearWrongBook()">清空</button>';
+  html += '</div></div>';
+
+  if (entries.length === 0) {
+    html += '<div class="card empty-state"><p>部分错题数据已过期，请清空后重新积累</p></div>';
+  } else {
+    html += '<div class="wrong-list">';
+    entries.forEach(function(e) {
+      var q = e.question;
+      var stem = esc(q.stem).substring(0, 120);
+      html += '<div class="wrong-item" onclick="reviewWrongQuestion(\'' + escAttr(e.key) + '\')">';
+      html += '<div class="wrong-stem">' + stem + (q.stem.length > 120 ? '...' : '') + '</div>';
+      html += '<div class="wrong-info">';
+      html += '<span class="badge badge-source">' + esc(q.source) + '</span> ';
+      html += '<span class="badge badge-type">' + esc(q.type) + '</span> ';
+      html += '<span>错误 ' + e.info.wrongCount + ' 次</span> ';
+      html += '<span style="margin-left:8px">正确答案：' + esc(getCorrectAnswerDisplay(q)) + '</span>';
+      html += '</div></div>';
+    });
+    html += '</div>';
+  }
+
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function findQuestion(source, index) {
+  // index from Excel might be string or number
+  return ALL_QUESTIONS.find(function(q) {
+    return q.source === source && String(q.index) === String(index);
+  });
+}
+
+function reviewWrongQuestion(key) {
+  var parts = key.split('|');
+  var q = findQuestion(parts[0], parts[1]);
+  if (!q) return;
+  practiceState = { question: q, answered: false, correct: false };
+  document.getElementById('filters').style.display = 'none';
+  currentTab = 'practice';
+  document.querySelectorAll('.nav-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelector('[data-tab="practice"]').classList.add('active');
+  renderQuestionCard(q, false);
+}
+
+function practiceWrong() {
+  var book = loadWrongBook();
+  var keys = Object.keys(book);
+  if (keys.length === 0) return;
+
+  // Create a filtered set of wrong questions for exam-like practice
+  var questions = [];
+  keys.forEach(function(key) {
+    var parts = key.split('|');
+    var q = findQuestion(parts[0], parts[1]);
+    if (q) questions.push(q);
+  });
+
+  if (questions.length === 0) return;
+
+  examState.questions = shuffle(questions);
+  examState.currentIndex = 0;
+  examState.answers = {};
+  examState.duration = questions.length * 60; // 1 min per question
+  examState.startTime = Date.now();
+  clearInterval(examState.timer);
+  examState.timer = setInterval(updateExamTimer, 1000);
+  document.getElementById('filters').style.display = 'none';
+  currentTab = 'exam';
+  document.querySelectorAll('.nav-tab').forEach(function(t) { t.classList.remove('active'); });
+  renderExamQuestion();
+}
+
+function clearWrongBook() {
+  if (confirm('确定要清空错题本吗？此操作不可撤销。')) {
+    saveWrongBook({});
+    renderWrongBook();
+  }
+}
+
+// ========== STATS ==========
+function renderStats() {
+  var stats = loadStats();
+  var book = loadWrongBook();
+  var wrongCount = Object.keys(book).length;
+  var accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+
+  // Calculate per-type stats from wrong book
+  var typeBreakdown = { '单选题': {total:0, wrong:0}, '多选题': {total:0, wrong:0}, '判断题': {total:0, wrong:0} };
+  Object.keys(book).forEach(function(key) {
+    var parts = key.split('|');
+    var q = findQuestion(parts[0], parts[1]);
+    if (q && typeBreakdown[q.type]) {
+      typeBreakdown[q.type].wrong += book[key].wrongCount;
+    }
+  });
+  // Approximate totals
+  ALL_QUESTIONS.forEach(function(q) {
+    if (typeBreakdown[q.type]) typeBreakdown[q.type].total++;
+  });
+
+  var html = '<h2 style="margin-bottom:16px">学习统计</h2>';
+  html += '<div class="stats-grid">';
+  html += '<div class="stats-card"><div class="big-num">' + stats.total + '</div><div class="label">总答题数</div></div>';
+  html += '<div class="stats-card"><div class="big-num" style="color:var(--success)">' + stats.correct + '</div><div class="label">答对</div></div>';
+  html += '<div class="stats-card"><div class="big-num" style="color:var(--danger)">' + stats.wrong + '</div><div class="label">答错</div></div>';
+  html += '<div class="stats-card"><div class="big-num">' + accuracy + '%</div><div class="label">正确率</div></div>';
+  html += '<div class="stats-card"><div class="big-num" style="color:var(--danger)">' + wrongCount + '</div><div class="label">错题数</div></div>';
+  html += '</div>';
+
+  // Per-type stats
+  html += '<div class="card"><h3 style="margin-bottom:16px">按题型统计</h3>';
+  Object.keys(typeBreakdown).forEach(function(t) {
+    var d = typeBreakdown[t];
+    var rate = d.total > 0 ? Math.round(((d.total - d.wrong) / d.total) * 100) : 100;
+    html += '<div style="display:flex;align-items:center;margin-bottom:12px;gap:12px">';
+    html += '<span style="width:60px;font-weight:500">' + t + '</span>';
+    html += '<div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden">';
+    html += '<div style="height:100%;width:' + rate + '%;background:' + (rate >= 80 ? 'var(--success)' : rate >= 60 ? 'var(--warning)' : 'var(--danger)') + ';border-radius:4px"></div>';
+    html += '</div>';
+    html += '<span style="width:100px;font-size:13px;color:var(--text-secondary)">' + (d.total - d.wrong) + ' / ' + d.total + ' (' + rate + '%)</span>';
+    html += '</div>';
+  });
+  html += '</div>';
+
+  html += '<div style="text-align:center;margin-top:12px">';
+  html += '<button class="btn btn-danger" onclick="if(confirm(\'确定要重置所有统计数据吗？\')){saveStats({total:0,correct:0,wrong:0});saveWrongBook({});renderStats();}">重置统计数据</button>';
+  html += '</div>';
+
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+// ========== UTILS ==========
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) {
+  return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+
+// ========== EVENTS ==========
+document.querySelectorAll('.nav-tab').forEach(function(tab) {
+  tab.addEventListener('click', function() { switchTab(tab.dataset.tab); });
+});
+document.getElementById('filterSource').addEventListener('change', function() {
+  updateFilterCount();
+  if (currentTab === 'practice') renderPractice();
+});
+document.getElementById('filterType').addEventListener('change', function() {
+  updateFilterCount();
+  if (currentTab === 'practice') renderPractice();
+});
+document.getElementById('filterDifficulty').addEventListener('change', function() {
+  updateFilterCount();
+  if (currentTab === 'practice') renderPractice();
+});
+
+// ========== INIT ==========
+updateFilterCount();
+renderPractice();
+</script>
+</body>
+</html>

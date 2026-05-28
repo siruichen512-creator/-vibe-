@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>入党积极分子 · 重要100题</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #c41e3a;
+  --primary-light: #fce4e8;
+  --bg: #f5f5f5;
+  --card: #fff;
+  --text: #333;
+  --text-secondary: #666;
+  --border: #e0e0e0;
+  --success: #2e7d32;
+  --success-bg: #e8f5e9;
+  --error: #c62828;
+  --error-bg: #ffebee;
+  --warning: #f57f17;
+  --warning-bg: #fff8e1;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  background: var(--primary);
+  color: #fff;
+  padding: 16px 20px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(196,30,58,0.3);
+}
+.header h1 { font-size: 20px; font-weight: 700; }
+.header .subtitle { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  align-items: center;
+  position: sticky;
+  top: 84px;
+  z-index: 99;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text);
+  transition: all 0.15s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.btn:hover { background: #f0f0f0; }
+.btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.mode-switch {
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.mode-switch .btn {
+  border: none;
+  border-radius: 0;
+  padding: 8px 20px;
+}
+.mode-switch .btn:first-child { border-right: 1px solid var(--border); }
+
+.spacer { flex: 1; }
+
+/* Progress */
+.progress-wrap {
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  background: #eee;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+.progress-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.progress-stats {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  display: flex;
+  gap: 10px;
+}
+.progress-stats .correct { color: var(--success); font-weight: 600; }
+.progress-stats .wrong { color: var(--error); font-weight: 600; }
+
+/* Main content */
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* Question card */
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.q-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.q-num {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.q-type-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 6px;
+}
+.q-type-badge.single { background: #e3f2fd; color: #1565c0; }
+.q-type-badge.multi { background: #f3e5f5; color: #7b1fa2; }
+.q-type-badge.judge { background: #fff3e0; color: #e65100; }
+
+.q-text {
+  font-size: 17px;
+  line-height: 1.7;
+  flex: 1;
+}
+
+/* Options */
+.options { display: flex; flex-direction: column; gap: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.option:hover { border-color: #b0b0b0; background: #fafafa; }
+.option.selected { border-color: var(--primary); background: var(--primary-light); }
+.option.correct { border-color: var(--success); background: var(--success-bg); }
+.option.wrong { border-color: var(--error); background: var(--error-bg); }
+.option.correct-missed { border-color: var(--warning); background: var(--warning-bg); }
+
+.option input { display: none; }
+
+.opt-label {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.option.selected .opt-label { background: var(--primary); color: #fff; border-color: var(--primary); }
+.option.correct .opt-label { background: var(--success); color: #fff; border-color: var(--success); }
+.option.wrong .opt-label { background: var(--error); color: #fff; border-color: var(--error); }
+.option.correct-missed .opt-label { background: var(--warning); color: #fff; border-color: var(--warning); }
+
+.opt-text { flex: 1; padding-top: 4px; }
+
+/* Feedback */
+.feedback {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback.correct { background: var(--success-bg); color: var(--success); }
+.feedback.wrong { background: var(--error-bg); color: var(--error); }
+
+/* Navigation */
+.nav-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.nav-btn {
+  padding: 12px 28px;
+  border-radius: 8px;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.nav-btn.prev { background: #eee; color: #333; }
+.nav-btn.prev:hover { background: #ddd; }
+.nav-btn.next { background: var(--primary); color: #fff; }
+.nav-btn.next:hover { opacity: 0.9; }
+.nav-btn.submit { background: #ff9800; color: #fff; }
+.nav-btn.submit:hover { opacity: 0.9; }
+
+.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Question grid */
+.q-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 6px;
+}
+.q-grid-item {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.q-grid-item:hover { border-color: var(--primary); }
+.q-grid-item.current { background: var(--primary); color: #fff; border-color: var(--primary); }
+.q-grid-item.answered { background: var(--primary-light); border-color: var(--primary); }
+.q-grid-item.correct-q { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.q-grid-item.wrong-q { background: var(--error-bg); border-color: var(--error); color: var(--error); }
+
+/* Result screen */
+.result {
+  text-align: center;
+  padding: 40px 20px;
+}
+.result .score-circle {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 8px solid var(--primary);
+  margin: 0 auto 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.result .score-num {
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--primary);
+}
+.result .score-label { font-size: 14px; color: var(--text-secondary); }
+.result .detail { margin: 16px 0; font-size: 16px; color: var(--text-secondary); line-height: 1.8; }
+
+/* Empty state */
+.empty { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .toolbar { gap: 6px; padding: 8px 10px; }
+  .toolbar .btn { padding: 6px 12px; font-size: 13px; }
+  .card { padding: 16px; }
+  .q-text { font-size: 16px; }
+  .option { padding: 10px 12px; font-size: 14px; }
+  .opt-label { width: 28px; height: 28px; font-size: 13px; }
+  .header h1 { font-size: 18px; }
+  .mode-switch .btn { padding: 6px 14px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>入党积极分子 · 重要100题</h1>
+  <div class="subtitle">党的二十大48题 + 党建基础知识精选52题</div>
+</div>
+
+<div class="toolbar">
+  <div class="mode-switch" id="modeSwitch">
+    <button class="btn active" data-mode="practice" onclick="setMode('practice')">刷题模式</button>
+    <button class="btn" data-mode="exam" onclick="setMode('exam')">考试模式</button>
+  </div>
+  <button class="btn" id="btnFilter" onclick="toggleFilter()">筛选 ▾</button>
+  <button class="btn" onclick="shuffleQuestions()">随机打乱</button>
+  <button class="btn" onclick="resetAll()">重置进度</button>
+  <span class="spacer"></span>
+  <span style="font-size:13px;color:var(--text-secondary)" id="filterLabel">全部题目</span>
+</div>
+
+<div id="filterPanel" style="display:none;padding:10px 16px;background:#fff;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;">
+  <button class="btn active" data-filter="all" onclick="setFilter('all', this)">全部 (100)</button>
+  <button class="btn" data-filter="single" onclick="setFilter('single', this)">单选题</button>
+  <button class="btn" data-filter="multi" onclick="setFilter('multi', this)">多选题</button>
+  <button class="btn" data-filter="judge" onclick="setFilter('judge', this)">判断题</button>
+  <button class="btn" data-filter="wrong" onclick="setFilter('wrong', this)">错题回顾</button>
+  <button class="btn" data-filter="unanswered" onclick="setFilter('unanswered', this)">未答题</button>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <span class="progress-text" id="progressText">0/100</span>
+  <span class="progress-stats">
+    <span class="correct">✓ <span id="correctCount">0</span></span>
+    <span class="wrong">✗ <span id="wrongCount">0</span></span>
+  </span>
+</div>
+
+<div class="container" id="app"></div>
+
+<script>
+// ── Data ──
+const ALL_QUESTIONS = [{"id": 1, "type": "single", "question": "中国共产党第二十次全国代表大会，是在全党全国各族人民迈上全面建设社会主义现代化国家新征程、向奋斗目标进军的关键时刻召开的一次十分重要的大会。", "answer": "B", "options": [{"label": "A", "text": "第一个百年"}, {"label": "B", "text": "第二个百年"}, {"label": "C", "text": "第三个百年"}, {"label": "D", "text": "第四个百年"}]}, {"id": 2, "type": "single", "question": "党的二十大的主题是：高举中国特色社会主义伟大旗帜，全面贯彻新时代中国特色社会主义思想，弘扬伟大建党精神，自信自强、守正创新，、勇毅前行，为全面建设社会主义现代化国家、全面推进中华民族伟大复兴而团结奋斗。", "answer": "B", "options": [{"label": "A", "text": "团结奋斗"}, {"label": "B", "text": "踔厉奋发"}, {"label": "C", "text": "不忘初心"}, {"label": "D", "text": "蹄疾步稳"}]}, {"id": 3, "type": "single", "question": "我们隆重庆祝中国共产党成立一百周年、中华人民共和国成立七十周年，制定历史决议，在全党开展党史学习教育。", "answer": "C", "options": [{"label": "A", "text": "第一个"}, {"label": "B", "text": "第二个"}, {"label": "C", "text": "第三个"}, {"label": "D", "text": "第四个"}]}, {"id": 4, "type": "single", "question": "面对突如其来的新冠肺炎疫情，我们坚持人民至上、，坚持动态清零不动摇，开展抗击疫情人民战争、总体战、阻击战，最大限度保护了人民生命安全和身体健康，统筹疫情防控和经济社会发展取得重大积极成果。", "answer": "C", "options": [{"label": "A", "text": "健康至上"}, {"label": "B", "text": "安全至上"}, {"label": "C", "text": "生命至上"}, {"label": "D", "text": "发展至上"}]}, {"id": 5, "type": "single", "question": "十年来，我们经历了对党和人民事业具有重大现实意义和深远历史意义的三件大事：一是迎来中国共产党成立一百周年，二是中国特色社会主义进入，三是完成脱贫攻坚、全面建成小康社会的历史任务，实现第一个百年奋斗目标。", "answer": "D", "options": [{"label": "A", "text": "新阶段"}, {"label": "B", "text": "新征程"}, {"label": "C", "text": "新道路"}, {"label": "D", "text": "新时代"}]}, {"id": 6, "type": "single", "question": "我们创立了习近平新时代中国特色社会主义思想，明确坚持和发展中国特色社会主义的基本方略，提出一系列治国理政新理念新思想新战略，实现了马克思主义中国化时代化。", "answer": "A", "options": [{"label": "A", "text": "新的飞跃"}, {"label": "B", "text": "新的发展"}, {"label": "C", "text": "新的进步"}, {"label": "D", "text": "新的创新"}]}, {"id": 7, "type": "single", "question": "我们经过接续奋斗，实现了小康这个中华民族的千年梦想，打赢了人类历史上规模最大的脱贫攻坚战，全国八百三十二个贫困县全部摘帽，近农村贫困人口实现脱贫，九百六十多万贫困人口实现易地搬迁。", "answer": "C", "options": [{"label": "A", "text": "9000万"}, {"label": "B", "text": "7700万"}, {"label": "C", "text": "一亿"}, {"label": "D", "text": "两亿"}]}, {"id": 8, "type": "single", "question": "国内生产总值从五十四万亿元增长到一百一十四万亿元，我国经济总量占世界经济的比重达百分之十八点五，提高七点二个百分点，稳居世界。", "answer": "B", "options": [{"label": "A", "text": "第一位"}, {"label": "B", "text": "第二位"}, {"label": "C", "text": "第三位"}, {"label": "D", "text": "第四位"}]}, {"id": 9, "type": "single", "question": "我国制造业规模、外汇储备稳居世界。", "answer": "A", "options": [{"label": "A", "text": "第一"}, {"label": "B", "text": "第二"}, {"label": "C", "text": "第三"}, {"label": "D", "text": "第四"}]}, {"id": 10, "type": "single", "question": "基础研究和原始创新不断加强，一些关键核心技术实现突破，战略性新兴产业发展壮大，载人航天、探月探火、深海深地探测、超级计算机、卫星导航、量子信息、核电技术、大飞机制造、生物医药等取得重大成果，进入国家行列。", "answer": "B", "options": [{"label": "A", "text": "发展型"}, {"label": "B", "text": "创新型"}, {"label": "C", "text": "智能性"}, {"label": "D", "text": "数字型"}]}, {"id": 11, "type": "single", "question": "我国成为一百四十多个国家和地区的主要贸易伙伴，货物贸易总额居，吸引外资和对外投资居世界前列，形成更大范围、更宽领域、更深层次对外开放格局。", "answer": "A", "options": [{"label": "A", "text": "世界第一"}, {"label": "B", "text": "世界第二"}, {"label": "C", "text": "世界第三"}, {"label": "D", "text": "世界第四"}]}, {"id": 12, "type": "single", "question": "十年来，我国坚持走中国特色社会主义政治发展道路，全面发展，社会主义民主政治制度化、规范化、程序化全面推进。", "answer": "A", "options": [{"label": "A", "text": "全过程人民民主"}, {"label": "B", "text": "全方位人民民主"}, {"label": "C", "text": "全覆盖人民民主"}, {"label": "D", "text": "全人类人民民主"}]}, {"id": 13, "type": "single", "question": "十年来，人民群众获得感、幸福感、安全感更加充实、更有保障、更可持续，取得新成效。", "answer": "B", "options": [{"label": "A", "text": "脱贫攻坚"}, {"label": "B", "text": "共同富裕"}, {"label": "C", "text": "经济创新"}, {"label": "D", "text": "社会治理"}]}, {"id": 14, "type": "single", "question": "坚持绿水青山就是的理念，坚持山水林田湖草沙一体化保护和系统治理，全方位、全地域、全过程加强生态环境保护，生态环境保护发生历史性、转折性、全局性变化，我们的祖国天更蓝、山更绿、水更清。", "answer": "A", "options": [{"label": "A", "text": "金山银山"}, {"label": "B", "text": "高质量发展"}, {"label": "C", "text": "人与自然和谐共生"}, {"label": "D", "text": "生态文明共同体"}]}, {"id": 15, "type": "single", "question": "要贯彻，以坚定的意志品质维护国家主权、安全、发展利益，国家安全得到全面加强。", "answer": "D", "options": [{"label": "A", "text": "联合国宪章"}, {"label": "B", "text": "独立自主原则"}, {"label": "C", "text": "和平与发展的宗旨"}, {"label": "D", "text": "总体国家安全观"}]}, {"id": 16, "type": "single", "question": "十年来，共建共治共享的社会治理制度进一步健全，扫黑除恶专项斗争取得阶段性成果，有力应对一系列重大自然灾害，建设迈向更高水平。", "answer": "A", "options": [{"label": "A", "text": "平安中国"}, {"label": "B", "text": "健康中国"}, {"label": "C", "text": "和谐中国"}, {"label": "D", "text": "绿色中国"}]}, {"id": 17, "type": "single", "question": "要全面准确推进“一国两制”实践，坚持“一国两制”、“港人治港”、“澳人治澳”、的方针。", "answer": "A", "options": [{"label": "A", "text": "高度自治"}, {"label": "B", "text": "全面自治"}, {"label": "C", "text": "中央集权"}, {"label": "D", "text": "中央全面管制权"}]}, {"id": 18, "type": "single", "question": "全面推进中国特色大国外交，推动构建人类命运共同体，坚定维护国际公平正义，毫不动摇反对任何单边主义、保护主义、。", "answer": "B", "options": [{"label": "A", "text": "多边主义"}, {"label": "B", "text": "霸凌行径"}, {"label": "C", "text": "零和思维"}, {"label": "D", "text": "零和博弈"}]}, {"id": 19, "type": "single", "question": "“打虎”、“拍蝇”、多管齐下，我国反腐败斗争取得压倒性胜利并全面巩固，消除了党、国家、军队内部存在的严重隐患。", "answer": "C", "options": [{"label": "A", "text": "“杀狐”"}, {"label": "B", "text": "“杀狼”"}, {"label": "C", "text": "“猎狐”"}, {"label": "D", "text": "“猎犬”"}]}, {"id": 20, "type": "single", "question": "经过不懈努力，党找到了这一跳出治乱兴衰历史周期率的第二个答案，确保党永远不变质、不变色、不变味。", "answer": "D", "options": [{"label": "A", "text": "全面从严治党"}, {"label": "B", "text": "反腐败斗争"}, {"label": "C", "text": "自我斗争"}, {"label": "D", "text": "自我革命"}]}, {"id": 21, "type": "single", "question": "新时代的伟大成就是一道拼出来、干出来、奋斗出来的！", "answer": "B", "options": [{"label": "A", "text": "中国共产党"}, {"label": "B", "text": "党和人民"}, {"label": "C", "text": "中国人民"}, {"label": "D", "text": "全国各民族"}]}, {"id": 22, "type": "single", "question": "拥有马克思主义科学理论指导是我们党坚定信仰信念、把握历史主动的。", "answer": "C", "options": [{"label": "A", "text": "核心所在"}, {"label": "B", "text": "基本要求"}, {"label": "C", "text": "根本所在"}, {"label": "D", "text": "根本要求"}]}, {"id": 23, "type": "single", "question": "从现在起，中国共产党的中心任务就是团结带领全国各族人民全面建成社会主义现代化强国、实现第二个百年奋斗目标，以全面推进中华民族伟大复兴。", "answer": "B", "options": [{"label": "A", "text": "创新型现代化"}, {"label": "B", "text": "中国式现代化"}, {"label": "C", "text": "全面性现代化"}, {"label": "D", "text": "改格式现代化"}]}, {"id": 24, "type": "single", "question": "中国式现代化，是领导的社会主义现代化，既有各国现代化的共同特征，更有基于自己国情的中国特色。", "answer": "A", "options": [{"label": "A", "text": "中国共产党"}, {"label": "B", "text": "全国人民"}, {"label": "C", "text": "工人阶级"}, {"label": "D", "text": "无产阶级政党"}]}, {"id": 25, "type": "single", "question": "未来是全面建设社会主义现代化国家开局起步的关键时期。", "answer": "A", "options": [{"label": "A", "text": "五年"}, {"label": "B", "text": "六年"}, {"label": "C", "text": "八年"}, {"label": "D", "text": "十年"}]}, {"id": 26, "type": "single", "question": "我们必须增强忧患意识，坚持，做到居安思危、未雨绸缪，准备经受风高浪急甚至惊涛骇浪的重大考验。", "answer": "C", "options": [{"label": "A", "text": "大局意识"}, {"label": "B", "text": "核心意识"}, {"label": "C", "text": "底线思维"}, {"label": "D", "text": "博弈思维"}]}, {"id": 27, "type": "single", "question": "要坚持的发展思想。不断实现发展为了人民、发展依靠人民、发展成果由人民共享，让现代化建设成果更多更公平惠及全体人民。", "answer": "B", "options": [{"label": "A", "text": "以经济为中心"}, {"label": "B", "text": "以人民为中心"}, {"label": "C", "text": "共同富裕"}, {"label": "D", "text": "全过程人民民主"}]}, {"id": 28, "type": "single", "question": "是全面建设社会主义现代化国家的首要任务。", "answer": "D", "options": [{"label": "A", "text": "经济增长"}, {"label": "B", "text": "科技强国"}, {"label": "C", "text": "军事强国"}, {"label": "D", "text": "高质量发展"}]}, {"id": 29, "type": "single", "question": "没有坚实的基础，就不可能全面建成社会主义现代化强国。", "answer": "A", "options": [{"label": "A", "text": "物质技术"}, {"label": "B", "text": "核心科技"}, {"label": "C", "text": "人才保障"}, {"label": "D", "text": "军事实力"}]}, {"id": 30, "type": "single", "question": "要坚持把发展经济的着力点放在上，推进新型工业化，加快建设制造强国、质量强国、航天强国、交通强国、网络强国、数字中国。", "answer": "B", "options": [{"label": "A", "text": "共享经济"}, {"label": "B", "text": "实体经济"}, {"label": "C", "text": "数字经济"}, {"label": "D", "text": "创新经济"}]}, {"id": 31, "type": "single", "question": "全方位夯实粮食安全根基，要牢牢守住亩耕地红线。", "answer": "A", "options": [{"label": "A", "text": "十八亿"}, {"label": "B", "text": "十五亿"}, {"label": "C", "text": "十三亿"}, {"label": "D", "text": "十亿"}]}, {"id": 32, "type": "single", "question": "深化农村土地制度改革，赋予农民更加充分的财产权益。要保障进城落户农民合法土地权益，鼓励依法自愿。", "answer": "B", "options": [{"label": "A", "text": "无偿转让"}, {"label": "B", "text": "有偿转让"}, {"label": "C", "text": "自由流转"}, {"label": "D", "text": "自由买卖"}]}, {"id": 33, "type": "single", "question": "要积极推进，建设全民终身学习的学习型社会、学习型大国。", "answer": "A", "options": [{"label": "A", "text": "教育数字化"}, {"label": "B", "text": "科技数字化"}, {"label": "C", "text": "技术创新"}, {"label": "D", "text": "全民阅读"}]}, {"id": 34, "type": "single", "question": "要坚持在我国现代化建设全局中的核心地位。", "answer": "C", "options": [{"label": "A", "text": "开放"}, {"label": "B", "text": "自立"}, {"label": "C", "text": "创新"}, {"label": "D", "text": "改革"}]}, {"id": 35, "type": "single", "question": "是社会主义民主政治的本质属性，是最广泛、最真实、最管用的民主。", "answer": "B", "options": [{"label": "A", "text": "人民民主"}, {"label": "B", "text": "全过程人民民主"}, {"label": "C", "text": "党的领导"}, {"label": "D", "text": "政治协商"}]}, {"id": 36, "type": "single", "question": "必须坚定不移走中国特色社会主义政治发展道路，坚持、人民当家作主、依法治国有机统一。", "answer": "A", "options": [{"label": "A", "text": "党的领导"}, {"label": "B", "text": "脱贫攻坚"}, {"label": "C", "text": "共同富裕"}, {"label": "D", "text": "高质量发展"}]}, {"id": 37, "type": "single", "question": "坚持和完善中国共产党领导的多党合作和政治协商制度，要完善和委员联系界别群众制度机制。", "answer": "A", "options": [{"label": "A", "text": "人民政协民主监督"}, {"label": "B", "text": "人大监督"}, {"label": "C", "text": "基层党组织监督"}, {"label": "D", "text": "中央委员会监督"}]}, {"id": 38, "type": "single", "question": "要完善制度，拓宽基层各类群体有序参与基层治理渠道，保障人民依法管理基层公共事务和公益事业。", "answer": "B", "options": [{"label": "A", "text": "办事透明"}, {"label": "B", "text": "办事公开"}, {"label": "C", "text": "办事效率"}, {"label": "D", "text": "办事公正"}]}, {"id": 39, "type": "single", "question": "要健全以为基本形式的企事业单位民主管理制度，维护职工合法权益。", "answer": "A", "options": [{"label": "A", "text": "职工代表大会"}, {"label": "B", "text": "职工工会"}, {"label": "C", "text": "领导层管理会"}, {"label": "D", "text": "职工委员会"}]}, {"id": 40, "type": "single", "question": "是国家治理的一场深刻革命，关系党执政兴国，关系人民幸福安康，关系党和国家长治久安。", "answer": "B", "options": [{"label": "A", "text": "全面从严治党"}, {"label": "B", "text": "全面依法治国"}, {"label": "C", "text": "全面深化改革"}, {"label": "D", "text": "全面建设社会主义现代化国家"}]}, {"id": 41, "type": "single", "question": "要转变政府职能，优化政府职责体系和组织结构，推进机构、职能、权限、程序、责任，提高行政效率和公信力。", "answer": "C", "options": [{"label": "A", "text": "法律化"}, {"label": "B", "text": "明晰化"}, {"label": "C", "text": "法定化"}, {"label": "D", "text": "流程化"}]}, {"id": 42, "type": "single", "question": "深化行政执法体制改革，要全面推进严格规范执法，加大关系群众切身利益的重点领域执法力度，完善行政执法程序，健全行政裁量基准。", "answer": "A", "options": [{"label": "A", "text": "公正文明"}, {"label": "B", "text": "公平正义"}, {"label": "C", "text": "公正透明"}, {"label": "D", "text": "公正规范"}]}, {"id": 43, "type": "single", "question": "我们要坚持在意识形态领域指导地位的根本制度。", "answer": "C", "options": [{"label": "A", "text": "听党指挥"}, {"label": "B", "text": "核心意识"}, {"label": "C", "text": "马克思主义"}, {"label": "D", "text": "大局意识"}]}, {"id": 44, "type": "single", "question": "要牢牢掌握党对意识形态工作，全面落实意识形态工作责任制，巩固壮大奋进新时代的主流思想舆论。", "answer": "B", "options": [{"label": "A", "text": "管制权"}, {"label": "B", "text": "领导权"}, {"label": "C", "text": "参与权"}, {"label": "D", "text": "知情权"}]}, {"id": 45, "type": "single", "question": "要坚持以为中心的创作导向，推出更多增强人民精神力量的优秀作品，培育造就大批德艺双馨的文学艺术家和规模宏大的文化文艺人才队伍。", "answer": "B", "options": [{"label": "A", "text": "中国共产党"}, {"label": "B", "text": "人民"}, {"label": "C", "text": "党的历史"}, {"label": "D", "text": "中国故事"}]}, {"id": 46, "type": "single", "question": "是立党为公、执政为民的本质要求。", "answer": "C", "options": [{"label": "A", "text": "以人为本"}, {"label": "B", "text": "经济建设"}, {"label": "C", "text": "为民造福"}, {"label": "D", "text": "社会主义发展"}]}, {"id": 47, "type": "single", "question": "必须坚持在发展中保障和改善民生，鼓励创造美好生活，不断实现人民对美好生活的向往。", "answer": "A", "options": [{"label": "A", "text": "共同奋斗"}, {"label": "B", "text": "艰苦奋斗"}, {"label": "C", "text": "共同创造"}, {"label": "D", "text": "自力更生"}]}, {"id": 48, "type": "single", "question": "我们要实现好、维护好、发展好最广大人民根本利益，紧紧抓住人民最关心最直接最现实的利益问题，坚持尽力而为、量力而行，、深入基层。", "answer": "B", "options": [{"label": "A", "text": "联系群众"}, {"label": "B", "text": "深入群众"}, {"label": "C", "text": "理解群众"}, {"label": "D", "text": "听取民心"}]}, {"id": 49, "type": "single", "question": "中共七大党章规定：凡党员及候补党员，没有正当理由，在_____内不参加党的生活，不进行党所分配的工作，又不缴纳党费者，即认为自行脱党，由党的支部大会通过除名，并报告上级党委批准。", "answer": "B", "options": [{"label": "A", "text": "三个月"}, {"label": "B", "text": "六个月"}, {"label": "C", "text": "九个月"}, {"label": "D", "text": "十二个月"}]}, {"id": 50, "type": "judge", "question": "十二大通过的新党章规定：预备党员必须面向党旗进行入党宣誓。", "answer": "TRUE", "options": []}, {"id": 51, "type": "judge", "question": "中共六大通过的党章没有提及“毛泽东思想”。", "answer": "FALSE", "options": []}, {"id": 52, "type": "judge", "question": "党的十五大把邓小平理论作为指导思想写入党章。", "answer": "TRUE", "options": []}, {"id": 53, "type": "single", "question": "用党章规定的党员标准规范预备党员的言行，体现党的工人阶级先锋队性质对党员的要求是加强对预备党员教育和管理工作的_____。", "answer": "B", "options": [{"label": "A", "text": "最根本方法"}, {"label": "B", "text": "最根本目的"}, {"label": "C", "text": "最基本方法"}, {"label": "D", "text": "最基本目的"}]}, {"id": 54, "type": "single", "question": "十九大的主题是：不忘初心，，高举中国特色社会主义伟大旗帜，决胜全面建成小康社会，夺取新时代中国特色社会主义伟大胜利，为实现中华民族伟大复兴的中国梦不懈奋斗。", "answer": "B", "options": [{"label": "A", "text": "继续前进"}, {"label": "B", "text": "牢记使命"}, {"label": "C", "text": "方得始终"}, {"label": "D", "text": "砥砺前行"}]}, {"id": 55, "type": "single", "question": "党的十九大的主题是：不忘初心，牢记使命，高举中国特色社会主义伟大旗帜，决胜全面建成小康社会，夺取新时代中国特色社会主义伟大胜利，为实现______不懈奋斗。", "answer": "A", "options": [{"label": "A", "text": "中华民族伟大复兴的中国梦"}, {"label": "B", "text": "共产主义"}, {"label": "C", "text": "世界和平"}, {"label": "D", "text": "中华民族繁荣富强"}]}, {"id": 56, "type": "judge", "question": "在1945年中国共产党第七次全国代表大会上，我们党把毛泽东思想确立为党的指导思想，使全党有了在思想上、政治上、组织上达到空前团结和统一的牢固的理论基础。", "answer": "TRUE", "options": []}, {"id": 57, "type": "judge", "question": "中共十二大党章提出了社会主义精神文明是社会主义的重要特征。", "answer": "TRUE", "options": []}, {"id": 58, "type": "single", "question": "《党章》规定，党组织对违犯党的纪律的党员，应当本着的精神，按照错误性质和情节轻重，给以批评教育直至纪律处分。", "answer": "C", "options": [{"label": "A", "text": "从严治党"}, {"label": "B", "text": "批评与自我批评"}, {"label": "C", "text": "惩前毖后，治病救人"}, {"label": "D", "text": "严肃纪律"}]}, {"id": 59, "type": "single", "question": "中共一大选举产生了中央领导机构——中央局，书记是______。", "answer": "C", "options": [{"label": "A", "text": "李大钊"}, {"label": "B", "text": "毛泽东"}, {"label": "C", "text": "陈独秀"}, {"label": "D", "text": "瞿秋白"}]}, {"id": 60, "type": "judge", "question": "十九大党章将“把我国建设成为富强民主文明和谐的社会主义现代化国家”修改为“把我国建设成为富强民主文明和谐美丽的社会主义现代化强国”。", "answer": "TRUE", "options": []}, {"id": 61, "type": "multi", "question": "党章指出，中国共产党是_____的先锋队。", "answer": "A;B;C", "options": [{"label": "A", "text": "中国人民"}, {"label": "B", "text": "中华民族"}, {"label": "C", "text": "中国工人阶级"}, {"label": "D", "text": "中华人民共和国"}]}, {"id": 62, "type": "single", "question": "邓小平是我国改革开放和社会主义现代化建设的总设计师，下列属于邓小平理论创新内容的是______。①“一国两制”的伟大构想②民族区域自治制度③社会主义市场经济体制④家庭联产承包责任制⑤对农业的社会主义改造", "answer": "C", "options": [{"label": "A", "text": "①②③"}, {"label": "B", "text": "②③④"}, {"label": "C", "text": "①③④"}, {"label": "D", "text": "①③⑤"}]}, {"id": 63, "type": "multi", "question": "中国共产党坚持对人民解放军和其他人民武装力量的绝对领导，切实保证人民解放军有效履行新时代军队使命任务，充分发挥人民解放军在______中的作用。", "answer": "A;B;D", "options": [{"label": "A", "text": "巩固国防"}, {"label": "B", "text": "保卫祖国"}, {"label": "C", "text": "维护世界和平"}, {"label": "D", "text": "参加社会主义现代化建设"}]}, {"id": 64, "type": "single", "question": "党章不仅明确提出“党政军民学、东西南北中，党是领导一切的”，而且在总结党的十八大以来从严治党成功经验基础上对党的建设新的伟大工程、实行全面从严治党提出新要求，其主旨是_____。", "answer": "A", "options": [{"label": "A", "text": "推动全面从严治党向纵深发展;"}, {"label": "B", "text": "推动中国共产党向更好的方向发展"}, {"label": "C", "text": "推动习近平新时代中国特色社会主义思想向前发展"}, {"label": "D", "text": "推动全面建成小康社会、全面深化改革、全面依法治国、全面从严治党"}]}, {"id": 65, "type": "single", "question": "党的三大通过的党章规定劳动者的候补期是_____。", "answer": "A", "options": [{"label": "A", "text": "三个月"}, {"label": "B", "text": "一年"}, {"label": "C", "text": "一年以上"}, {"label": "D", "text": "两年"}]}, {"id": 66, "type": "judge", "question": "在党的二大讨论通过的《中国共产党章程》中，宣布我党定名为“中国共产党”。", "answer": "FALSE", "options": []}, {"id": 67, "type": "single", "question": "党的八大对党章进行修改，提出党员_____，对党员先进性和纯洁性作出明确规定。", "answer": "C", "options": [{"label": "A", "text": "八条义务和十条权利"}, {"label": "B", "text": "七条义务和七条权利"}, {"label": "C", "text": "十条义务和七条权利"}, {"label": "D", "text": "八条权利和十条义务"}]}, {"id": 68, "type": "judge", "question": "十九大党章第三条规定了党员必须履行的八项义务。", "answer": "TRUE", "options": []}, {"id": 69, "type": "multi", "question": "方向决定道路，道路决定命运。十九大党章增写坚定道路自信、______，彰显了我们党坚持和发展中国特色社会主义的高度自觉和坚定自信。", "answer": "A;C;D", "options": [{"label": "A", "text": "理论自信"}, {"label": "B", "text": "思想自信"}, {"label": "C", "text": "制度自信"}, {"label": "D", "text": "文化自信"}]}, {"id": 70, "type": "judge", "question": "中共五大通过的党章条目之多堪称党章史上之最。", "answer": "TRUE", "options": []}, {"id": 71, "type": "single", "question": "中共九大党章极大的错误在于_____。", "answer": "D", "options": [{"label": "A", "text": "“左”错误明显"}, {"label": "B", "text": "没有将“毛泽东思想”写入党章"}, {"label": "C", "text": "将“文革”以来的错误保留在党章"}, {"label": "D", "text": "把“林彪同志是毛泽东同志的亲密战友和接班人”写入了党章"}]}, {"id": 72, "type": "multi", "question": "下列属于十九大党章新写入的内容有______。", "answer": "A;B;C;D", "options": [{"label": "A", "text": "“一带一路”建设"}, {"label": "B", "text": "致力于中华民族伟大复兴的爱国者"}, {"label": "C", "text": "不断增强人民群众获得感"}, {"label": "D", "text": "军民融合发展战略"}]}, {"id": 73, "type": "single", "question": "十九大党章的修改是_____的辩证统一。", "answer": "A", "options": [{"label": "A", "text": "变与不变"}, {"label": "B", "text": "继承与创新"}, {"label": "C", "text": "改革与不改革"}, {"label": "D", "text": "继承传统与突破创新"}]}, {"id": 74, "type": "multi", "question": "十九大党章在总纲部分党的建设总体要求中，增写了不断增强______能力的内容。", "answer": "A;B;C;D", "options": [{"label": "A", "text": "自我净化"}, {"label": "B", "text": "自我完善"}, {"label": "C", "text": "自我革新"}, {"label": "D", "text": "自我提高"}]}, {"id": 75, "type": "single", "question": "中共_____党章增加了差额选举的规定。", "answer": "A", "options": [{"label": "A", "text": "十三大"}, {"label": "B", "text": "十四大"}, {"label": "C", "text": "十五大"}, {"label": "D", "text": "十六大"}]}, {"id": 76, "type": "single", "question": "《党章》规定，党员对党组织作出的处分决定不服，可以提出，有关党组织必须负责处理或者迅速转递，不得扣压。", "answer": "C", "options": [{"label": "A", "text": "申辩"}, {"label": "B", "text": "复议"}, {"label": "C", "text": "申诉"}, {"label": "D", "text": "诉讼"}]}, {"id": 77, "type": "single", "question": "《党章》要求，要面向党旗进行入党宣誓的是。", "answer": "A", "options": [{"label": "A", "text": "预备党员"}, {"label": "B", "text": "正式党员"}, {"label": "C", "text": "党的发展对象"}, {"label": "D", "text": "入党积极分子"}]}, {"id": 78, "type": "single", "question": "“党徽党旗”最早被写进_____党章。", "answer": "A", "options": [{"label": "A", "text": "十六大"}, {"label": "B", "text": "十七大"}, {"label": "C", "text": "十八大"}, {"label": "D", "text": "十九大"}]}, {"id": 79, "type": "judge", "question": "预备党员的义务同正式党员一样，预备党员的权利，除了没有表决权、选举权和被选举权以外，其他同正式党员一样。", "answer": "TRUE", "options": []}, {"id": 80, "type": "judge", "question": "参加工作时间较短的人，还没有为党和人民做多少工作，没有申请入党的资格，必须等做出了成绩后才能向党组织申请。", "answer": "FALSE", "options": []}, {"id": 81, "type": "multi", "question": "党组织应针对预备党员的实际情况和群众反映，经常找他们谈心，了解他们的思想认识、工作表现和履行党员义务情况，考察他们的_____等方面的情况。", "answer": "A;B;C;D", "options": [{"label": "A", "text": "原则性"}, {"label": "B", "text": "政治觉悟"}, {"label": "C", "text": "思想表现"}, {"label": "D", "text": "组织纪律性"}]}, {"id": 82, "type": "multi", "question": "预备党员要把党组织的教育和管理作为自己_____的必经之路。", "answer": "A;B;D", "options": [{"label": "A", "text": "提高素质"}, {"label": "B", "text": "增强党性"}, {"label": "C", "text": "增强纪律性"}, {"label": "D", "text": "端正入党动机"}]}, {"id": 83, "type": "multi", "question": "党支部委员将党支部大会关于接收预备党员的决议填写在《入党志愿书》上后，连同本人_____报上级党组织审批。", "answer": "A;B;C;D", "options": [{"label": "A", "text": "培养教育"}, {"label": "B", "text": "政审材料"}, {"label": "C", "text": "入党申请书"}, {"label": "D", "text": "考察材料"}]}, {"id": 84, "type": "single", "question": "党组织把_____作为对申请入党同志的最基本的要求。", "answer": "B", "options": [{"label": "A", "text": "拥护共产党"}, {"label": "B", "text": "端正入党动机"}, {"label": "C", "text": "具有马克思主义理想"}, {"label": "D", "text": "为人民服务"}]}, {"id": 85, "type": "single", "question": "党支部定期听取党小组和联系人的汇报，_____对预备党员的表现情况讨论讲评一次，并实事求是地作出鉴定。", "answer": "C", "options": [{"label": "A", "text": "每半月或一月"}, {"label": "B", "text": "每一月或一季度"}, {"label": "C", "text": "每季度或半年"}, {"label": "D", "text": "每半年或九个月"}]}, {"id": 86, "type": "multi", "question": "学习习近平新时代中国特色社会主义思想要同学习______结合起来，深刻理解党的科学理论既一脉相承又与时俱进的内在联系。", "answer": "A;B;C;D;E", "options": [{"label": "A", "text": "邓小平理论"}, {"label": "B", "text": "马克思列宁主义"}, {"label": "C", "text": "毛泽东思想"}, {"label": "D", "text": "“三个代表”重要思想"}, {"label": "E", "text": "科学发展观"}]}, {"id": 87, "type": "judge", "question": "申请入党的人，只要上级党组织批准，并且经过预备期的考察，就一定能成为正式党员。", "answer": "FALSE", "options": []}, {"id": 88, "type": "multi", "question": "预备党员转正后，应将其_____交党委存入本人人事档案。", "answer": "A;B;C;D", "options": [{"label": "A", "text": "政审材料"}, {"label": "B", "text": "《入党志愿书》"}, {"label": "C", "text": "入党和转正申请书"}, {"label": "D", "text": "教育考察的材料"}]}, {"id": 89, "type": "judge", "question": "预备党员必须面向党旗进行入党宣誓。", "answer": "TRUE", "options": []}, {"id": 90, "type": "multi", "question": "毛泽东思想的活的灵魂的基本方面是______。", "answer": "A;B;C", "options": [{"label": "A", "text": "实事求是"}, {"label": "B", "text": "群众路线"}, {"label": "C", "text": "独立自主、自力更生"}, {"label": "D", "text": "阶级立场"}]}, {"id": 91, "type": "single", "question": "毛泽东在_____较规范地提出了入党誓词。", "answer": "B", "options": [{"label": "A", "text": "宁冈砻市"}, {"label": "B", "text": "酃县水口街叶家祠"}, {"label": "C", "text": "龙岩市上杭县古田"}, {"label": "D", "text": "瑞金市叶坪乡叶坪村"}]}, {"id": 92, "type": "single", "question": "党的十八大以来，习近平总书记鲜明提出党在新形势下的强军目标，就是建设一支听党指挥、能打胜仗、______的人民军队。", "answer": "A", "options": [{"label": "A", "text": "作风优良"}, {"label": "B", "text": "业务精干"}, {"label": "C", "text": "装备精良"}, {"label": "D", "text": "技术先进"}]}, {"id": 93, "type": "single", "question": "从全面建成小康社会到基本实现现代化，再到全面建成，是新时代中国特色社会主义发展的战略安排。", "answer": "B", "options": [{"label": "A", "text": "创新型国家"}, {"label": "B", "text": "社会主义现代化强国"}, {"label": "C", "text": "社会主义现代化大国"}, {"label": "D", "text": "世界一流强国"}]}, {"id": 94, "type": "multi", "question": "中国共产党人追求的共产主义最高理想，只有在社会主义社会______的基础上才能实现。", "answer": "C;D", "options": [{"label": "A", "text": "小康社会"}, {"label": "B", "text": "经济发展"}, {"label": "C", "text": "充分发展"}, {"label": "D", "text": "高度发达"}]}, {"id": 95, "type": "single", "question": "“全心全意为人民服务,不惜牺牲个人的一切,为实现共产主义奋斗终身。”强调了共产党员要具有_____。", "answer": "D", "options": [{"label": "A", "text": "牺牲精神"}, {"label": "B", "text": "奋斗精神"}, {"label": "C", "text": "为人民服务精神"}, {"label": "D", "text": "共产主义精神"}]}, {"id": 96, "type": "multi", "question": "_____期间，党章取消了预备期的规定。", "answer": "C;D", "options": [{"label": "A", "text": "中共七大"}, {"label": "B", "text": "中共八大"}, {"label": "C", "text": "中共九大"}, {"label": "D", "text": "中共十大"}]}, {"id": 97, "type": "judge", "question": "习近平同志任中央委员会总书记后公开发表的第一篇署名文章是《认真学习党章 严格遵守党章》。", "answer": "TRUE", "options": []}, {"id": 98, "type": "judge", "question": "党的历次代表大会都对党章作出了修改。", "answer": "FALSE", "options": []}, {"id": 99, "type": "multi", "question": "下列说法中，符合党章规定的有______。", "answer": "A;C;D", "options": [{"label": "A", "text": "党的下级组织必须坚决执行上级组织的决定"}, {"label": "B", "text": "下级组织如果认为上级组织的决定不符合本地区、本部门的实际情况，可以拒不执行"}, {"label": "C", "text": "下级组织如果认为上级组织的决定不符合本地区、本部门的实际情况，可以请求改变"}, {"label": "D", "text": "如果上级组织坚持原决定，下级组织必须执行，并不得公开发表不同意见，但有权向再上一级组织报告"}]}, {"id": 100, "type": "single", "question": "以下哪部党章是我们党历史上唯一一次不是由党的代表大会通过的党章。______", "answer": "D", "options": [{"label": "A", "text": "《中国共产党纲领》"}, {"label": "B", "text": "《中国共产党第一次修正章程》"}, {"label": "C", "text": "《中国共产党第二次修正章程决案》"}, {"label": "D", "text": "《中国共产党第三次修正章程决案》"}]}];
+
+// ── State ──
+let mode = 'practice'; // practice | exam
+let filter = 'all';
+let currentIndex = 0;
+let userAnswers = {};       // { qid: ['A','B'] or ['TRUE'] }
+let showAnswers = {};       // { qid: true } - whether to show correct answer
+let filteredQuestions = [...ALL_QUESTIONS];
+
+// ── Init ──
+function init() {
+  loadState();
+  applyFilter();
+  render();
+}
+
+// ── Persistence ──
+function saveState() {
+  const state = { userAnswers, showAnswers, mode, filter, currentIndex };
+  localStorage.setItem('party_quiz_state', JSON.stringify(state));
+}
+function loadState() {
+  const raw = localStorage.getItem('party_quiz_state');
+  if (raw) {
+    try {
+      const s = JSON.parse(raw);
+      userAnswers = s.userAnswers || {};
+      showAnswers = s.showAnswers || {};
+      mode = s.mode || 'practice';
+      filter = s.filter || 'all';
+      currentIndex = s.currentIndex || 0;
+    } catch(e) {}
+  }
+}
+function resetAll() {
+  if (confirm('确定要重置所有答题进度吗？此操作不可恢复。')) {
+    userAnswers = {};
+    showAnswers = {};
+    currentIndex = 0;
+    saveState();
+    applyFilter();
+    render();
+  }
+}
+
+// ── Filter ──
+function setFilter(f, btn) {
+  filter = f;
+  currentIndex = 0;
+  document.querySelectorAll('#filterPanel .btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('filterLabel').textContent = btn ? btn.textContent : '全部题目';
+  document.getElementById('filterPanel').style.display = 'none';
+  applyFilter();
+  saveState();
+  render();
+}
+function toggleFilter() {
+  const p = document.getElementById('filterPanel');
+  p.style.display = p.style.display === 'none' ? 'flex' : 'none';
+}
+function applyFilter() {
+  let qs = [...ALL_QUESTIONS];
+  if (filter === 'single') qs = qs.filter(q => q.type === 'single');
+  else if (filter === 'multi') qs = qs.filter(q => q.type === 'multi');
+  else if (filter === 'judge') qs = qs.filter(q => q.type === 'judge');
+  else if (filter === 'wrong') qs = qs.filter(q => {
+    const ans = userAnswers[q.id];
+    return ans && !checkAnswer(q, ans);
+  });
+  else if (filter === 'unanswered') qs = qs.filter(q => !userAnswers[q.id]);
+  filteredQuestions = qs;
+  if (currentIndex >= filteredQuestions.length) currentIndex = Math.max(0, filteredQuestions.length - 1);
+}
+
+// ── Mode ──
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('#modeSwitch .btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`#modeSwitch [data-mode="${m}"]`).classList.add('active');
+  // In exam mode, hide answers
+  if (m === 'exam') showAnswers = {};
+  saveState();
+  render();
+}
+
+// ── Shuffle ──
+function shuffleQuestions() {
+  // Fisher-Yates
+  for (let i = filteredQuestions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filteredQuestions[i], filteredQuestions[j]] = [filteredQuestions[j], filteredQuestions[i]];
+  }
+  currentIndex = 0;
+  render();
+}
+
+// ── Answer checking ──
+function checkAnswer(q, userAns) {
+  if (!userAns || userAns.length === 0) return false;
+  const correct = parseCorrectAnswer(q);
+  if (q.type === 'judge') {
+    return userAns[0] === correct;
+  }
+  // Sort and compare for multi/single
+  const uSorted = [...userAns].sort();
+  const cSorted = [...correct].sort();
+  return uSorted.join(',') === cSorted.join(',');
+}
+
+function parseCorrectAnswer(q) {
+  if (q.type === 'judge') return q.answer;
+  return q.answer.split(';').map(s => s.trim()).filter(Boolean);
+}
+
+// ── Actions ──
+function selectOption(qid, label) {
+  if (showAnswers[qid] && mode === 'practice') return; // already answered in practice
+
+  const q = filteredQuestions.find(q => q.id === qid);
+  if (!q) return;
+
+  if (q.type === 'single' || q.type === 'judge') {
+    userAnswers[qid] = [label];
+    if (mode === 'practice') {
+      showAnswers[qid] = true;
+    }
+  } else if (q.type === 'multi') {
+    // Toggle
+    if (!userAnswers[qid]) userAnswers[qid] = [];
+    const idx = userAnswers[qid].indexOf(label);
+    if (idx >= 0) userAnswers[qid].splice(idx, 1);
+    else userAnswers[qid].push(label);
+  }
+  saveState();
+  render();
+}
+
+function confirmMultiAnswer(qid) {
+  showAnswers[qid] = true;
+  saveState();
+  render();
+}
+
+function goNext() {
+  if (currentIndex < filteredQuestions.length - 1) {
+    currentIndex++;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+function goPrev() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+function goTo(idx) {
+  currentIndex = idx;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Exam submit ──
+function submitExam() {
+  const unanswered = filteredQuestions.filter(q => !userAnswers[q.id]);
+  if (unanswered.length > 0) {
+    if (!confirm(`还有 ${unanswered.length} 道题未作答，确定要交卷吗？`)) return;
+  }
+  // Show all answers
+  filteredQuestions.forEach(q => { showAnswers[q.id] = true; });
+  saveState();
+  render();
+}
+
+// ── Stats ──
+function getStats() {
+  let correct = 0, wrong = 0, answered = 0;
+  filteredQuestions.forEach(q => {
+    const ans = userAnswers[q.id];
+    if (ans && ans.length > 0) {
+      answered++;
+      if (checkAnswer(q, ans)) correct++;
+      else wrong++;
+    }
+  });
+  return { correct, wrong, answered, total: filteredQuestions.length };
+}
+
+// ── Render ──
+function render() {
+  const stats = getStats();
+  const pct = stats.total > 0 ? Math.round((stats.answered / stats.total) * 100) : 0;
+
+  // Update toolbar stats
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${stats.answered}/${stats.total}`;
+  document.getElementById('correctCount').textContent = stats.correct;
+  document.getElementById('wrongCount').textContent = stats.wrong;
+
+  if (filteredQuestions.length === 0) {
+    document.getElementById('app').innerHTML = '<div class="empty"><h3>没有匹配的题目</h3><p>请更换筛选条件</p></div>';
+    return;
+  }
+
+  const q = filteredQuestions[currentIndex];
+  if (!q) return;
+
+  const userAns = userAnswers[q.id] || [];
+  const show = showAnswers[q.id] || false;
+  const correctAns = parseCorrectAnswer(q);
+  const isCorrect = checkAnswer(q, userAns);
+
+  let typeLabel = '单选题';
+  let typeCls = 'single';
+  if (q.type === 'multi') { typeLabel = '多选题'; typeCls = 'multi'; }
+  else if (q.type === 'judge') { typeLabel = '判断题'; typeCls = 'judge'; }
+
+  let html = '';
+
+  // Question card
+  html += `<div class="card">`;
+  html += `<div class="q-header">`;
+  html += `<span class="q-num">${currentIndex + 1}</span>`;
+  html += `<div>`;
+  html += `<span class="q-type-badge ${typeCls}">${typeLabel}</span>`;
+  html += `<span style="font-size:13px;color:var(--text-secondary);margin-left:4px;">第 ${q.id} 题</span>`;
+  html += `</div>`;
+  html += `</div>`;
+  html += `<div class="q-text">${q.question}</div>`;
+
+  // Options — use synthetic options for judge questions
+  let opts = q.options;
+  if (q.type === 'judge' && (!opts || opts.length === 0)) {
+    opts = [
+      { label: 'TRUE', text: '正确' },
+      { label: 'FALSE', text: '错误' }
+    ];
+  }
+  html += `<div class="options">`;
+  opts.forEach(opt => {
+    const isSelected = userAns.includes(opt.label);
+    let cls = 'option';
+    if (isSelected) cls += ' selected';
+    if (show) {
+      const inCorrect = correctAns.includes(opt.label);
+      if (inCorrect && isSelected) cls += ' correct';
+      else if (!inCorrect && isSelected) cls += ' wrong';
+      else if (inCorrect && !isSelected) cls += ' correct-missed';
+    }
+    html += `<div class="${cls}" onclick="selectOption(${q.id}, '${opt.label}')">`;
+    html += `<input type="${q.type === 'multi' ? 'checkbox' : 'radio'}" ${isSelected ? 'checked' : ''} disabled>`;
+    html += `<span class="opt-label">${q.type === 'judge' ? (opt.label === 'TRUE' ? '✓' : '✗') : opt.label}</span>`;
+    html += `<span class="opt-text">${opt.text}</span>`;
+    html += `</div>`;
+  });
+  html += `</div>`;
+
+  // Confirm button for multi-choice in practice mode
+  if (q.type === 'multi' && mode === 'practice' && !show && userAns.length > 0) {
+    html += `<div style="margin-top:12px;text-align:center;">
+      <button class="nav-btn submit" onclick="confirmMultiAnswer(${q.id})">确认答案</button>
+    </div>`;
+  }
+
+  // Feedback
+  if (show) {
+    if (isCorrect) {
+      html += `<div class="feedback correct show">✓ 回答正确！</div>`;
+    } else {
+      const ansDisplay = q.type === 'judge' ? (correctAns === 'TRUE' ? '正确' : '错误') : correctAns.join('、');
+      html += `<div class="feedback wrong show">✗ 回答错误，正确答案是：<strong>${ansDisplay}</strong></div>`;
+    }
+  }
+
+  html += `</div>`;
+
+  // Navigation
+  html += `<div class="nav-row">`;
+  html += `<button class="nav-btn prev" onclick="goPrev()" ${currentIndex === 0 ? 'disabled' : ''}>← 上一题</button>`;
+  html += `<span style="display:flex;align-items:center;font-size:14px;color:var(--text-secondary)">${currentIndex + 1} / ${filteredQuestions.length}</span>`;
+
+  if (mode === 'exam' && !filteredQuestions.every(q => showAnswers[q.id])) {
+    html += `<button class="nav-btn submit" onclick="submitExam()">交卷</button>`;
+  }
+  html += `<button class="nav-btn next" onclick="goNext()" ${currentIndex >= filteredQuestions.length - 1 ? 'disabled' : ''}>下一题 →</button>`;
+  html += `</div>`;
+
+  // Exam submit all button
+  if (mode === 'exam' && !filteredQuestions.every(q => showAnswers[q.id])) {
+    html += `<div style="text-align:center;margin-top:16px;">
+      <button class="nav-btn submit" style="font-size:18px;padding:14px 40px;" onclick="submitExam()">
+        交卷 · 查看成绩
+      </button>
+    </div>`;
+  }
+
+  // Question grid
+  html += `<div class="card"><div class="q-grid">`;
+  filteredQuestions.forEach((fq, i) => {
+    let cls = 'q-grid-item';
+    if (i === currentIndex) cls += ' current';
+    if (showAnswers[fq.id]) {
+      const correct = checkAnswer(fq, userAnswers[fq.id] || []);
+      cls += correct ? ' correct-q' : ' wrong-q';
+    } else if (userAnswers[fq.id] && userAnswers[fq.id].length > 0) {
+      cls += ' answered';
+    }
+    html += `<div class="${cls}" onclick="goTo(${i})" title="第${fq.id}题">${fq.id}</div>`;
+  });
+  html += `</div></div>`;
+
+  // Result summary (if all answered in exam mode or all shown)
+  if (filteredQuestions.length > 0 && filteredQuestions.every(q => showAnswers[q.id])) {
+    html += `<div class="card result">
+      <div class="score-circle">
+        <span class="score-num">${Math.round((stats.correct / stats.total) * 100)}</span>
+        <span class="score-label">得分</span>
+      </div>
+      <div class="detail">
+        共 <strong>${stats.total}</strong> 题 ·
+        答对 <strong style="color:var(--success)">${stats.correct}</strong> 题 ·
+        答错 <strong style="color:var(--error)">${stats.wrong}</strong> 题 ·
+        正确率 <strong>${Math.round((stats.correct / stats.total) * 100)}%</strong>
+      </div>
+      <button class="nav-btn next" onclick="resetAll()">重新开始</button>
+    </div>`;
+  }
+
+  document.getElementById('app').innerHTML = html;
+}
+
+// ── Keyboard navigation ──
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goPrev();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goNext();
+});
+
+// ── Boot ──
+init();
+</script>
+
+</body>
+</html>
